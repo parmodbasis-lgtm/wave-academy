@@ -282,7 +282,7 @@ function init(){
 function loginScreen(msg){
   const up=mode==='up';rootNext=up?null:'root';
   h(logoTop()+`<div class="card"><h2>${up?'Create account':'Sign in'}</h2>
-  ${up?`<input type="text" id="ln" placeholder="Full name"><select id="lc"><option value="">Select class</option>${clsOpts()}</select>`:''}
+  ${up?`<input type="text" id="ln" placeholder="Full name">`:''}
   <input type="email" id="le" placeholder="Email ID" autocapitalize="off">
   <div class="pwb"><input type="password" id="lp" placeholder="${up?'Password (letters + numbers, min 6)':'Password'}"><span class="eye" onclick="eyeT(this)">👁</span></div>
   <p id="lerr" style="color:var(--bad);margin:6px 0">${esc(msg||'')}</p>
@@ -445,15 +445,14 @@ async function doAuth(){
   if(!p&&!up)return err('Please fill in your password.');
   try{
     if(!up){showLg('Signing you in');return void await auth.signInWithEmailAndPassword(e,p)}
-    const n=g('ln').value.trim(),c=g('lc').value;
+    const n=g('ln').value.trim();
     if(!n)return err('Please enter your full name.');
     if(n.length<2||/@/.test(n)||!/\p{L}/u.test(n))return err('Please enter your real name (not an email or number).');
-    if(!c)return err('Please select your class.');
     if(!p)return err('Please fill in your password.');
     if(!/^[A-Za-z0-9]{6,}$/.test(p)||!/[A-Za-z]/.test(p)||!/\d/.test(p))return err('Password: at least 6 characters, letters and numbers only, with at least one letter and one number.');
     showLg('Creating your account');
     const cr=await auth.createUserWithEmailAndPassword(e,p);
-    await db.collection('users').doc(cr.user.uid).set({name:n,cls:'',sec:'',reqCls:c,reqSec:CLS[c],email:e,created:Date.now(),pending:true});
+    await db.collection('users').doc(cr.user.uid).set({name:n,cls:'',sec:'',email:e,created:Date.now(),pending:true});
     await cr.user.sendEmailVerification();
   }catch(x){removeLg();err(authErr(x.code||''))}
 }
@@ -495,7 +494,7 @@ function verifyScreen(u,msg){
 }
 async function checkVerified(){const u=auth.currentUser;await u.reload();if(u.emailVerified){await u.getIdToken(true);location.reload()}else verifyScreen(u,'Not verified yet. Open the link in the email first.')}
 async function resendVerify(){const u=auth.currentUser;try{await u.sendEmailVerification();verifyScreen(u,'Email sent again.')}catch(e){verifyScreen(u,'Please wait a minute before trying again.')}}
-function classScreen(){h(logoTop()+`<div class="card"><h2>Choose your class</h2><select id="lc"><option value="">Select class</option>${clsOpts()}</select><br><br><button onclick="saveClass()">Continue</button></div>`)}
+function classScreen(){h(logoTop()+'<div class="card"><h2>Account removed</h2><p>This account is no longer part of The Wave Academy. Please contact your teacher.</p><button class="sec" onclick="logout()">Logout</button></div>')}
 async function saveClass(){const c=document.getElementById('lc').value;if(!c)return;const e=auth.currentUser.email;try{await db.collection('users').doc(uid).set({name:e,cls:'',sec:'',reqCls:c,reqSec:CLS[c],email:e,created:Date.now(),pending:true});location.reload()}catch(x){alert('Could not save: '+(x.message||x))}}
 function logout(){auth.signOut()}
 
@@ -1312,12 +1311,15 @@ async function userOff(id,enable){
   try{await db.collection('users').doc(id).update({active:enable});allStudents()}catch(e){alert('Could not change: '+(e.message||e))}
 }
 async function userDel(id){
-  if(!confirm('Delete this student permanently? Their profile, results and video access will be removed. This cannot be undone.\n\nTo only stop them from taking tests, use Disable instead.'))return;
+  if(!confirm('Delete this student permanently? Their profile, results, attempts, test assignments and individual class will be removed. Their login must be removed separately in the Firebase console. This cannot be undone.\n\nTo only stop them from taking tests, use Disable instead.'))return;
   try{
     const [r,sr]=await Promise.all([db.collection('results').where('uid','==',id).get(),db.collection('users/'+id+'/results').get()]);
     for(const d of r.docs)await db.collection('results').doc(d.id).delete();
     for(const d of sr.docs)await db.collection('users/'+id+'/results').doc(d.id).delete();
     try{const rt=await db.collection('retakes').where('uid','==',id).get();for(const d of rt.docs)await db.collection('retakes').doc(d.id).delete()}catch(e){}
+    try{const at=await db.collection('users/'+id+'/attempts').get();for(const d of at.docs)await db.collection('users/'+id+'/attempts').doc(d.id).delete()}catch(e){}
+    try{const b=db.batch();let c=0;rawTests.filter(t=>(t.assigned||[]).includes(id)||(t.indiv||[]).includes(id)).forEach(t=>{b.update(db.collection('tests').doc(t.id),{assigned:firebase.firestore.FieldValue.arrayRemove(id),indiv:firebase.firestore.FieldValue.arrayRemove(id)});c++});if(c)await b.commit()}catch(e){}
+    try{await db.collection('indiv').doc(id).delete()}catch(e){}
     await db.collection('access').doc(id).delete();
     await db.collection('users').doc(id).delete();
     allStudents();
@@ -2413,7 +2415,7 @@ function pendingAdmin(){
   let o=`<button class="sec" onclick="pdAdm=false;home()">← Back</button><h1>Pending approvals</h1><p class="mut">Choose the class for each student, then tap Approve.</p>`;
   if(!pdList.length)o+='<div class="card mut">No students waiting for approval.</div>';
   pdList.forEach(s=>{const opts=SECS.map(x=>`<option value="${x}"${x===(s.reqSec||'')?' selected':''}>${x}</option>`).join('');
-    o+=`<div class="card"><h2 style="margin:0">${esc(s.name||'Student')}</h2><p class="mut" style="margin:2px 0 8px">${esc(s.email||'')} · requested ${esc(s.reqSec||'—')}</p><select id="pd_${s.id}" style="width:100%">${opts}</select><div class="row" style="margin-top:8px"><button class="gold" onclick="pdApprove('${s.id}')">Approve</button><button class="sec" onclick="pdReject('${s.id}')">Reject</button></div></div>`});
+    o+=`<div class="card"><h2 style="margin:0">${esc(s.name||'Student')}</h2><p class="mut" style="margin:2px 0 8px">${esc(s.email||'')}</p><select id="pd_${s.id}" style="width:100%">${opts}</select><div class="row" style="margin-top:8px"><button class="gold" onclick="pdApprove('${s.id}')">Approve</button><button class="sec" onclick="pdReject('${s.id}')">Reject</button></div></div>`});
   return h(o);
 }
 async function pdApprove(id){const sec=document.getElementById('pd_'+id).value,cls=Object.keys(CLS).find(k=>CLS[k]===sec)||'';
@@ -2501,7 +2503,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(!timer&&!draft){const y=window.scrollY;home();window.scrollTo(0,y)}
 });
 // App version: always visible on every screen (login, home, tests, results)
-(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 30-Nov-E';
+(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 30-Nov-F';
 v.style.cssText='position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.7;color:#fff;text-shadow:0 1px 2px #000;z-index:9998;pointer-events:none';
 document.body.appendChild(v)})();
 init();
