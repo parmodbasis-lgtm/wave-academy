@@ -132,8 +132,8 @@ button.bg,button.bl{background:var(--ac)!important;color:#fff!important;border-r
 button.del{background:transparent!important;color:var(--bad)!important}
 .wt{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:var(--ac)!important;font-family:Georgia,"Times New Roman",serif!important;font-weight:700!important;filter:none!important}
 .hdrt{color:var(--ac)!important;font-family:Georgia,"Times New Roman",serif!important}
-[style*="rgba(255,255,255,.92)"]{background:var(--ac)!important;border-color:var(--ac)!important}
-[style*="rgba(255,255,255,.92)"] .hdrt{color:#fff!important}
+[style*="rgba(255,255,255,.92)"]{background:#fff!important;border-color:var(--bd)!important}
+[style*="rgba(255,255,255,.92)"] .hdrt{color:#1d4ed8!important}
 [style*="e0a100"]{border-color:var(--bd)!important}
 .tt{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:var(--ac)!important}
 .cln,.tgl,.arw{color:var(--mut)!important}
@@ -263,6 +263,8 @@ function init(){
       if(!isTeacher&&!u.emailVerified){try{await u.reload()}catch(e){}if(!auth.currentUser.emailVerified)return verifyScreen(auth.currentUser)}
       await auth.currentUser.getIdToken(true);
       const [p,r,ar]=await Promise.all([db.collection('users').doc(uid).get(),db.collection('users/'+uid+'/results').get(),db.collection('users/'+uid+'/attempts').get().catch(()=>({docs:[]}))]);
+      if(!isTeacher&&p.exists&&p.data().rejected===true)return h(logoTop()+'<div class="card"><h2>Not approved</h2><p>Your request to join The Wave Academy was not approved. Please contact your teacher.</p><button class="sec" onclick="logout()">Logout</button></div>');
+      if(!isTeacher&&p.exists&&p.data().pending===true)return h(logoTop()+'<div class="card"><h2>Waiting for approval</h2><p>Thank you for signing up. Your teacher will approve your account and set your class soon. Please check back later.</p><button onclick="location.reload()">Check again</button><button class="sec" onclick="logout()">Logout</button></div>');
       if(!isTeacher&&p.exists&&p.data().active===false)return h(logoTop()+'<div class="card"><h2>Access closed</h2><p>Your access to The Wave Academy has been closed. If you think this is a mistake, please contact your teacher.</p><button class="sec" onclick="logout()">Logout</button></div>');
       if(p.exists){const d=p.data();myName=d.name||'';myEmail=d.email||'';myClass=d.cls||'';mySec=d.sec||'';myExtra=Array.isArray(d.extra)?d.extra:[];myAcc=d.acc||{};myExpires=d.expires||0}
       if(!isTeacher&&!mySec){return p.exists?h(logoTop()+'<div class="card"><h2>Class not set</h2><p>Please ask your teacher to set your class.</p><button class="sec" onclick="logout()">Logout</button></div>'):classScreen()}
@@ -451,7 +453,7 @@ async function doAuth(){
     if(!/^[A-Za-z0-9]{6,}$/.test(p)||!/[A-Za-z]/.test(p)||!/\d/.test(p))return err('Password: at least 6 characters, letters and numbers only, with at least one letter and one number.');
     showLg('Creating your account');
     const cr=await auth.createUserWithEmailAndPassword(e,p);
-    await db.collection('users').doc(cr.user.uid).set({name:n,cls:c,sec:CLS[c],email:e,created:Date.now()});
+    await db.collection('users').doc(cr.user.uid).set({name:n,cls:'',sec:'',reqCls:c,reqSec:CLS[c],email:e,created:Date.now(),pending:true});
     await cr.user.sendEmailVerification();
   }catch(x){removeLg();err(authErr(x.code||''))}
 }
@@ -722,10 +724,11 @@ function home(){normMine();wmOn=false;liveStop();
     return h(hd+banner()+noteBox()+stuCard()+asgBox()+'<p class="mut">Choose a section.</p>'+(tests.some(isInd)?indCard():'')+mySecs().map(s=>`<div class="card opt" style="display:block" onclick="sec='${s}';stuOpen=true;dppMode=null;indOn=false;home()"><div class="row sp"><div style="display:flex;align-items:center">${sic(s)}<h2 style="margin:0">${esc(s)}</h2></div><span class="mut">›</span></div></div>`).join('')+lob());
   }
   if(isTeacher&&indAdm)return indivAdmin();
+  if(isTeacher&&pdAdm)return pendingAdmin();
   if(sec===null){
     let o=hd+banner();
     SECS.concat(tests.some(t=>!t.section)?['Other']:[]).forEach(s=>{const n=tests.filter(t=>(t.section||'Other')===s).length;o+=`<div class="card opt" style="display:block" onclick="flipOpen('${s}')"><div class="row sp"><div style="display:flex;align-items:center">${sic(s)}<h2 style="margin:0">${s}</h2></div><span class="mut">›</span></div></div>`});
-    return h(o+`<button class="gold" style="width:100%;padding:13px;margin-top:6px" onclick="indAdm=true;indList=null;home()">👤 Individual classes</button><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px"><button class="bg" onclick="allStudents()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px">All students</button><button class="bg" onclick="logout()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px">Logout</button><button onclick="hardRefresh()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px;background:linear-gradient(145deg,#2f7cf6,#1748b8);color:#fff;border:1px solid #0d3a9a;border-radius:14px;font-weight:700;box-shadow:0 4px 12px rgba(23,72,184,.45)">Refresh</button></div>`);
+    return h(o+`<button class="gold" style="width:100%;padding:13px;margin-top:6px" onclick="indAdm=true;indList=null;home()">👤 Individual classes</button><button class="gold" style="width:100%;padding:13px;margin-top:8px" onclick="pdAdm=true;pdList=null;home()">🕒 Pending approvals</button><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px"><button class="bg" onclick="allStudents()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px">All students</button><button class="bg" onclick="logout()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px">Logout</button><button onclick="hardRefresh()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px;background:linear-gradient(145deg,#2f7cf6,#1748b8);color:#fff;border:1px solid #0d3a9a;border-radius:14px;font-weight:700;box-shadow:0 4px 12px rgba(23,72,184,.45)">Refresh</button></div>`);
   }
   const tb=(k,l)=>`<button class="gold ${stab===k?'on':''}" style="padding:12px 2px;min-width:0;white-space:nowrap;font-size:${isVidSec(sec)&&isTeacher?11:14}px" onclick="setTab('${k}')">${l}</button>`;
   let o=isTeacher?`<div class="row" style="margin:12px 0 10px;flex-wrap:nowrap;align-items:center;gap:12px"><img src="${LOGO}" alt="" width="62" height="62" style="border-radius:50%;flex:none;box-shadow:0 3px 8px rgba(0,0,0,.5)"><h2 style="margin:0;min-width:0;flex:1;font-size:min(28.8px,6vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sec)}</h2><button onclick="stab=stab==='stu'?'tests':'stu';home()" aria-label="Students" style="flex:none;width:51px;height:51px;border-radius:50%;padding:0;margin:0 0 0 auto;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#7f9fff,#2f54c9 55%,#0d1f5c);border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45)"><svg width="29" height="29" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="#ffffff"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6z" fill="#ffffff"/><circle cx="17" cy="9" r="2.8" fill="#ffffff"/><path d="M16 14.2c3.2 0 5.5 1.9 5.5 5.3h-4.2" fill="#ffffff"/></svg></button><button onclick="sec=null;home()" aria-label="Home" style="flex:none;width:51px;height:51px;border-radius:50%;padding:0;margin:0 0 0 12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#7f9fff,#2f54c9 55%,#0d1f5c);border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45)"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" fill="#ffffff"/></svg></button></div>`:(dppOn()&&dppMode?hd:hd+banner());
@@ -2403,6 +2406,22 @@ async function refreshMine(){
     ar.docs.forEach(d=>att[d.id]=d.data());rt.docs.forEach(d=>{const x=d.data();allowed[x.testId]=x.allowed||1});
   }catch(e){}
 }
+let pdAdm=false,pdList=null,pdBusy=false;
+async function pdLoad(){try{const s=await db.collection('users').where('pending','==',true).get();pdList=s.docs.map(d=>({id:d.id,...d.data()}))}catch(e){alert('Could not load: '+e.message);pdAdm=false;pdList=null}pdBusy=false;if(pdAdm)home()}
+function pendingAdmin(){
+  if(pdList===null){if(!pdBusy){pdBusy=true;pdLoad()}return h('<button class="sec" onclick="pdAdm=false;home()">← Back</button><div class="card mut">Loading…</div>')}
+  let o=`<button class="sec" onclick="pdAdm=false;home()">← Back</button><h1>Pending approvals</h1><p class="mut">Choose the class for each student, then tap Approve.</p>`;
+  if(!pdList.length)o+='<div class="card mut">No students waiting for approval.</div>';
+  pdList.forEach(s=>{const opts=SECS.map(x=>`<option value="${x}"${x===(s.reqSec||'')?' selected':''}>${x}</option>`).join('');
+    o+=`<div class="card"><h2 style="margin:0">${esc(s.name||'Student')}</h2><p class="mut" style="margin:2px 0 8px">${esc(s.email||'')} · requested ${esc(s.reqSec||'—')}</p><select id="pd_${s.id}" style="width:100%">${opts}</select><div class="row" style="margin-top:8px"><button class="gold" onclick="pdApprove('${s.id}')">Approve</button><button class="sec" onclick="pdReject('${s.id}')">Reject</button></div></div>`});
+  return h(o);
+}
+async function pdApprove(id){const sec=document.getElementById('pd_'+id).value,cls=Object.keys(CLS).find(k=>CLS[k]===sec)||'';
+  try{await db.collection('users').doc(id).update({pending:false,sec,cls})}catch(e){alert('Could not approve: '+e.message);return}
+  pdList=pdList.filter(x=>x.id!==id);home()}
+async function pdReject(id){if(!confirm('Reject this student? They will not be able to use the app.'))return;
+  try{await db.collection('users').doc(id).update({rejected:true})}catch(e){alert('Could not reject: '+e.message);return}
+  pdList=pdList.filter(x=>x.id!==id);home()}
 let wipeFails=[];
 async function wipeResults(tid,skip,only){
   wipeFails=[];
@@ -2482,7 +2501,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(!timer&&!draft){const y=window.scrollY;home();window.scrollTo(0,y)}
 });
 // App version: always visible on every screen (login, home, tests, results)
-(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 30-Nov-C';
+(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 30-Nov-D';
 v.style.cssText='position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.7;color:#fff;text-shadow:0 1px 2px #000;z-index:9998;pointer-events:none';
 document.body.appendChild(v)})();
 init();
