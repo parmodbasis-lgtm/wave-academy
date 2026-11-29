@@ -1364,16 +1364,42 @@ function mkBar(){
 
 let impMsg='',aiMsg='';
 const aiKey=()=>{try{return localStorage.getItem('wa_ak')||''}catch(e){return ''}};
-const IMG_PROMPT="You are extracting questions from the attached image(s) for a physics test app. Follow these rules exactly.\n\n1. Extract every question visible in the image(s), in the same order they appear. Do not skip any, and do not merge two questions into one.\n\n2. Output each question in this exact plain-text format, with nothing else around it:\n\nN. Question text\n(a) Option A\n(b) Option B\n(c) Option C\n(d) Option D\nAnswer: (x)\n\n- N is the question number, starting from 1.\n- Always give exactly four options labelled (a), (b), (c), (d).\n\n3. If the question already has options (MCQ):\n- Copy the options exactly as printed.\n- Write the correct option letter in the Answer line. If the answer is not shown and you are not certain, write Answer: ? and list that question number at the end of your output.\n\n4. If the question is NOT an MCQ (no options given, for example a short-answer, numerical, or \"explain/define\" question):\n- Create four options yourself: one correct answer and three plausible wrong answers that a student could confuse with it (same units, similar magnitude, common misconceptions).\n- Place the correct answer at a random letter, not always (a). Vary the position across questions.\n- Write the correct letter in the Answer line.\n- Do not write \"generated\" or any note next to the question. Keep the option text short and in the same style.\n- If the correct answer is a number with units, keep the units in every option.\n\n5. Equations: write every mathematical expression in LaTeX wrapped in single dollar signs, for example $\\frac{1}{2}mv^{2}$, $F = \\frac{kq_1q_2}{r^2}$, $\\theta_c = \\sin^{-1}\\left(\\frac{1}{\\mu}\\right)$. Do not use Unicode fractions, superscripts or Greek letters for equations; use LaTeX instead. Plain words like \"kinetic energy\" need no dollar signs.\n\n6. Diagrams: if a question depends on a diagram, write [Diagram: short description of what it shows] on its own line directly under the question number line. Do not describe the answer in the diagram note.\n\n7. Do not change the physics, numbers, or wording of the original question. If the image text is unreadable at any point, write [Unclear: best reading] and continue.\n\n8. Output only the questions, one after another, separated by a blank line. No headings, no markdown bold, no code block fences in the final output.\n\n9. If the image contains a question title or section name, put it on the first line of the output as: Title: ... so it can be used as the test name.";
-const imgCard=()=>`<div class="card"><h2 style="margin-bottom:4px">📷 Make questions from an image</h2><p class="mut" style="margin:0 0 8px">Copy this prompt, paste it in Claude / ChatGPT / Gemini with your question image attached, then paste the output into the Word template and import it above.</p><button class="gold" onclick="imgCopy()" style="width:100%">📋 Copy image prompt</button><textarea id="imgpr" rows="4" readonly style="display:none;margin-top:8px"></textarea><p id="imgst" class="mut" style="margin:8px 0 0"></p></div>`;
-async function imgCopy(){
-  const st=document.getElementById('imgst');
-  try{await navigator.clipboard.writeText(IMG_PROMPT);st.textContent='✅ Prompt copied. Paste it in your AI chat with the image.'}
-  catch(e){const t=document.getElementById('imgpr');t.style.display='block';t.value=IMG_PROMPT;t.focus();t.select();st.textContent='Copy the prompt from the box below.'}
+let pmMsg='';
+const pasteCard=()=>`<div class="card"><h2 style="margin-bottom:4px">📋 Paste MCQs</h2><p class="mut" style="margin:0 0 8px">Paste questions with options (a) to (d). Put a line "Answer: (b)" under each question, or mark the correct option with ✓. The questions fill in automatically.</p><textarea id="pmq" rows="8" placeholder="1. Question text&#10;(a) Option A&#10;(b) Option B&#10;(c) Option C&#10;(d) Option D&#10;Answer: (b)"></textarea><button class="gold" onclick="pasteMcq()" style="width:100%;margin-top:8px">➕ Add MCQs</button><p id="pmst" class="mut" style="margin:8px 0 0">${pmMsg}</p></div>`;
+function parseMcq(txt){
+  const qs=[];let cur=null,skipped=0;const LT='abcd';
+  const qRe=/^(?:Q\.?\s*)?(\d{1,3})[.)]\s*(.*)$/i;
+  const oRe=/^\(?([a-dA-D])[).]\s*(.*)$/;
+  const aRe=/^(?:answer|ans|correct(?:\s*answer)?)\s*[:\-–]?\s*(?:\(\s*([a-dA-D])\s*\)|([a-dA-D])\s*[.)]?\s*$)/i;
+  const mkRe=/✓|✔|✅|\(correct\)|\s\*$/i;
+  const finish=c=>{if(!c)return;if(c.o.length===4)qs.push({q:c.q.trim(),qi:'',o:c.o,oi:['','','',''],a:c.a});else skipped++};
+  for(const raw of txt.replace(/\r/g,'').split('\n')){
+    const l=raw.trim();if(!l)continue;let m;
+    if((m=l.match(aRe))&&cur){cur.a=LT.indexOf((m[1]||m[2]).toLowerCase());continue}
+    if((m=l.match(qRe))){finish(cur);cur={q:m[2],o:[],a:-1};continue}
+    if((m=l.match(oRe))&&cur){
+      if(cur.o.length>=4)continue;
+      let t=m[2].trim();if(mkRe.test(t)){cur.a=cur.o.length;t=t.replace(/✓|✔|✅|\(correct\)|\s*\*$/gi,'').trim()}
+      cur.o.push(t);continue}
+    if(cur&&cur.o.length===0)cur.q+=' '+l;
+  }
+  finish(cur);
+  return {qs,skipped};
 }
-const aiCard=()=>`<div class="card"><h2 style="margin-bottom:4px">✨ Make questions with AI</h2><p class="mut" style="margin:0 0 8px">Write the topic and AI creates the MCQs. Then edit everything below.</p><label class="mut">Topic</label><textarea id="aitp" rows="2" placeholder="e.g. Refraction of light – medium level, numericals also"></textarea><label class="mut">Number of questions</label><input type="number" id="aict" min="1" max="30" value="10">
+function pasteMcq(){
+  const txt=document.getElementById('pmq').value;
+  if(!txt.trim()){pmMsg='Please paste the questions first.';drawBuilder(true);return}
+  sync();
+  const r=parseMcq(txt);
+  if(!r.qs.length){pmMsg='⚠ No questions found. Each question needs a number and four options (a) to (d).';drawBuilder(true);return}
+  draft.qs=draft.qs.filter(x=>x.q.trim()||x.qi||x.o.some(v=>v.trim())).concat(r.qs);
+  const miss=r.qs.filter(x=>x.a<0).length;
+  pmMsg='✅ '+r.qs.length+' question(s) added'+(r.skipped?' · '+r.skipped+' skipped (not four options)':'')+(miss?' · '+miss+' without a marked answer: please mark them below':'')+'.';
+  drawBuilder(true);
+}
+const aiCard=()=>`<details class="card"><summary style="cursor:pointer;list-style:none"><h2 style="display:inline;margin:0">✨ Make questions with AI</h2></summary><div style="margin-top:8px"><p class="mut" style="margin:0 0 8px">Write the topic and AI creates the MCQs. Then edit everything below.</p><label class="mut">Topic</label><textarea id="aitp" rows="2" placeholder="e.g. Refraction of light – medium level, numericals also"></textarea><label class="mut">Number of questions</label><input type="number" id="aict" min="1" max="30" value="10">
 <div style="margin-top:12px"><b>🆓 Free: Google Gemini (no card, no payment)</b></div>${gKey()?'':'<ol class="mut" style="margin:4px 0;padding-left:18px"><li>Open <b>aistudio.google.com/apikey</b> and log in with Google.</li><li>Tap “Create API key”, copy it.</li><li>Paste it below (only once).</li></ol><input type="password" id="agk" placeholder="AQ.… or AIza…">'}<div class="row" style="margin-top:8px"><button id="aigb" onclick="aiGenG()">✨ Generate with Gemini (free)</button>${gKey()?'<button class="sec" onclick="gForget()">Change key</button>':''}</div>
-<details style="margin-top:12px"><summary class="mut">Other ways (Claude API key, or copy-paste)</summary><div style="margin-top:8px"><b>Claude API key (paid)</b></div>${aiKey()?'':'<input type="password" id="aik" placeholder="sk-ant-...">'}<div class="row" style="margin-top:8px"><button id="aib" onclick="aiGen()">✨ Generate with Claude</button>${aiKey()?'<button class="sec" onclick="aiForget()">Change API key</button>':''}</div><div style="margin-top:12px"><b>Copy-paste (free)</b></div><button class="sec" onclick="aiCopy()" style="margin-top:6px">📋 Copy prompt</button><textarea id="aipr" rows="3" readonly style="display:none;margin-top:8px"></textarea><textarea id="aipa" rows="3" style="margin-top:8px" placeholder="Paste the AI’s answer here"></textarea><button onclick="aiPaste()" style="margin-top:6px">➕ Add questions</button></details><p id="aist" class="mut">${aiMsg}</p></div>`;
+<details style="margin-top:12px"><summary class="mut">Other ways (Claude API key, or copy-paste)</summary><div style="margin-top:8px"><b>Claude API key (paid)</b></div>${aiKey()?'':'<input type="password" id="aik" placeholder="sk-ant-...">'}<div class="row" style="margin-top:8px"><button id="aib" onclick="aiGen()">✨ Generate with Claude</button>${aiKey()?'<button class="sec" onclick="aiForget()">Change API key</button>':''}</div><div style="margin-top:12px"><b>Copy-paste (free)</b></div><button class="sec" onclick="aiCopy()" style="margin-top:6px">📋 Copy prompt</button><textarea id="aipr" rows="3" readonly style="display:none;margin-top:8px"></textarea><textarea id="aipa" rows="3" style="margin-top:8px" placeholder="Paste the AI’s answer here"></textarea><button onclick="aiPaste()" style="margin-top:6px">➕ Add questions</button></details><p id="aist" class="mut">${aiMsg}</p></div></details>`;
 const aiPrompt=(n,topic,sect)=>{const hard=/XI|XII/.test(sect)?'JEE Main / NEET level':'CBSE school level';return 'You are a physics teacher. Create '+n+' multiple-choice questions for '+(sect||'school')+' ('+hard+') on this topic: '+topic+'.\nRules: exactly 4 options and exactly one correct option; vary the position of the correct answer; no "all of the above"; questions must be accurate and unambiguous. Write every formula, symbol and unit with math inside LaTeX between single dollar signs, for example $v = u + at$ or $10\\ \\text{m/s}$; plain words stay outside the dollars.\nReturn ONLY a JSON array, no other text: [{"q":"question","o":["opt1","opt2","opt3","opt4"],"a":0}] where a is the index (0-3) of the correct option. Escape every backslash in JSON as a double backslash.'};
 function aiAdd(txt,topic){
   const a0=txt.indexOf('['),a1=txt.lastIndexOf(']');
@@ -1467,14 +1493,14 @@ async function aiGen(){
     aiAdd(txt,topic);try{localStorage.setItem('wa_ak',key)}catch(e){}
   }catch(e){const s2=document.getElementById('aist');if(s2)s2.textContent='⚠ '+(e.message||e);const b=document.getElementById('aib');if(b)b.disabled=false}
 }
-const impCard=()=>`<div class="card"><h2 style="margin-bottom:4px">📄 Import from Word file</h2><p class="mut" style="margin:0 0 8px">Upload a .docx file and all questions, options and pictures are added at once.</p><input type="file" id="impf" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="importDocx(this)" style="max-width:100%"><p id="impst" class="mut">${impMsg}</p><details><summary class="mut">How should the Word file look?</summary><pre style="white-space:pre-wrap;font:13px/1.5 system-ui;margin:8px 0">1. Question text (you can insert a picture here)
+const impCard=()=>`<details class="card"><summary style="cursor:pointer;list-style:none"><h2 style="display:inline;margin:0">📄 Import from Word file</h2></summary><div style="margin-top:8px"><p class="mut" style="margin:0 0 8px">Upload a .docx file and all questions, options and pictures are added at once.</p><input type="file" id="impf" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="importDocx(this)" style="max-width:100%"><p id="impst" class="mut">${impMsg}</p><details><summary class="mut">How should the Word file look?</summary><pre style="white-space:pre-wrap;font:13px/1.5 system-ui;margin:8px 0">1. Question text (you can insert a picture here)
 (a) Option one (text or a picture)
 (b) Option two
 (c) Option three
 (d) Option four
 Answer: B
 
-2. Next question...</pre><p class="mut">Put equations between $ signs, like $F = ma$, or insert them as pictures. Equations made with Word's equation box (Insert → Equation) are read automatically.</p></details></div>`;
+2. Next question...</pre><p class="mut">Put equations between $ signs, like $F = ma$, or insert them as pictures. Equations made with Word's equation box (Insert → Equation) are read automatically.</p></details></div></details>`;
 /* ===== Word equations (OMML) -> LaTeX, so equations come in exactly as typed ===== */
 const OM_NS='http://schemas.openxmlformats.org/officeDocument/2006/math',W_NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const OM_SYM={'α':'\\alpha ','β':'\\beta ','γ':'\\gamma ','δ':'\\delta ','ε':'\\varepsilon ','ϵ':'\\epsilon ','ζ':'\\zeta ','η':'\\eta ','θ':'\\theta ','ϑ':'\\vartheta ','ι':'\\iota ','κ':'\\kappa ','λ':'\\lambda ','μ':'\\mu ','ν':'\\nu ','ξ':'\\xi ','π':'\\pi ','ρ':'\\rho ','σ':'\\sigma ','ς':'\\varsigma ','τ':'\\tau ','υ':'\\upsilon ','φ':'\\varphi ','ϕ':'\\phi ','χ':'\\chi ','ψ':'\\psi ','ω':'\\omega ','Γ':'\\Gamma ','Δ':'\\Delta ','Θ':'\\Theta ','Λ':'\\Lambda ','Ξ':'\\Xi ','Π':'\\Pi ','Σ':'\\Sigma ','Φ':'\\Phi ','Ψ':'\\Psi ','Ω':'\\Omega ','∂':'\\partial ','∇':'\\nabla ','∞':'\\infty ','±':'\\pm ','∓':'\\mp ','×':'\\times ','÷':'\\div ','·':'\\cdot ','⋅':'\\cdot ','∘':'\\circ ','≤':'\\le ','≥':'\\ge ','≠':'\\ne ','≈':'\\approx ','≡':'\\equiv ','∝':'\\propto ','∼':'\\sim ','≪':'\\ll ','≫':'\\gg ','→':'\\to ','←':'\\leftarrow ','↔':'\\leftrightarrow ','⇒':'\\Rightarrow ','⇔':'\\Leftrightarrow ','⟹':'\\Longrightarrow ','↑':'\\uparrow ','↓':'\\downarrow ','∈':'\\in ','∉':'\\notin ','⊂':'\\subset ','⊃':'\\supset ','∪':'\\cup ','∩':'\\cap ','∀':'\\forall ','∃':'\\exists ','∅':'\\emptyset ','√':'\\surd ','∑':'\\sum ','∏':'\\prod ','∫':'\\int ','°':'^{\\circ}','′':"'",'″':"''",'ℏ':'\\hbar ','ħ':'\\hbar ','ℓ':'\\ell ','Å':'\\text{Å}','…':'\\ldots ','⋯':'\\cdots ','⋮':'\\vdots ','∠':'\\angle ','⊥':'\\perp ','∥':'\\parallel ','−':'-','–':'-','‐':'-','∗':'*','⁄':'/','\u00a0':' ','\u2009':' ','\u200a':' ','\u2061':'','\u2062':'','\u2063':'','\u2064':'','ℝ':'\\mathbb{R}','ℂ':'\\mathbb{C}','ℕ':'\\mathbb{N}','ℤ':'\\mathbb{Z}','ℚ':'\\mathbb{Q}','⃗':'','⟨':'\\langle ','⟩':'\\rangle ','⌊':'\\lfloor ','⌋':'\\rfloor ','⌈':'\\lceil ','⌉':'\\rceil ','‖':'\\| ','∣':'|','⊕':'\\oplus ','⊗':'\\otimes ','∴':'\\therefore ','∵':'\\because ','‰':'\\permil '};
@@ -1727,7 +1753,7 @@ function sync(){
 function drawBuilder(keep){
   const y=window.scrollY;
   const th=(src,k,i,j)=>src?`<div class="row" style="margin:6px 0"><img class="${k==='q'?'qimg':'oimg'}" src="${src}" alt=""><button class="del" onclick="rmImg('${k}',${i},${j})">Remove image</button></div>`:'';
-  let o=`<h1>${draft.dpp?(draft.id?'Edit DPP':'New DPP'):(draft.id?'Edit test':'New test')}</h1>${mkBar()}${aiCard()}${impCard()}${imgCard()}<div class="card"><label class="mut">Title</label><input type="text" id="bt" value="${esc(draft.title)}" placeholder="e.g. Chapter 3 Quiz">
+  let o=`<h1>${draft.dpp?(draft.id?'Edit DPP':'New DPP'):(draft.id?'Edit test':'New test')}</h1>${mkBar()}${pasteCard()}${aiCard()}${impCard()}<div class="card"><label class="mut">Title</label><input type="text" id="bt" value="${esc(draft.title)}" placeholder="e.g. Chapter 3 Quiz">
   <label class="mut">Section</label><select id="bs" onchange="sync();drawBuilder(true)">${SECS.map(s=>`<option ${draft.section===s?'selected':''}>${s}</option>`).join('')}</select>
   ${isSub(draft.section)?`<label class="mut">Subject</label><select id="bsub"><option ${draft.subject!=='Maths'?'selected':''}>Science</option><option ${draft.subject==='Maths'?'selected':''}>Maths</option></select>`:''}
   ${draft.dpp?`<label class="mut">Concept</label><input type="text" id="bc" value="${esc(draft.concept||'')}" placeholder="e.g. Coulomb's Law"><label class="mut">Date</label><input type="date" id="bdt" value="${esc(draft.date||'')}"></div>`:`<label class="mut">Total time for the whole test (minutes)</label><input type="number" id="bm" min="1" value="${draft.mins}"><label class="row" style="gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="bas" style="width:20px;height:20px;flex:none" ${draft.autoSub?'checked':''}><span>Auto-submit if the student leaves the test screen</span></label><p class="mut" style="margin:2px 0 0">Off: the test pauses when the student leaves and they can resume it.</p>
@@ -2508,7 +2534,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(!timer&&!draft){const y=window.scrollY;home();window.scrollTo(0,y)}
 });
 // App version: always visible on every screen (login, home, tests, results)
-(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 30-Nov-G';
+(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 30-Nov-H';
 v.style.cssText='position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.7;color:#fff;text-shadow:0 1px 2px #000;z-index:9998;pointer-events:none';
 document.body.appendChild(v)})();
 init();
