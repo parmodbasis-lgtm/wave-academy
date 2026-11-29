@@ -710,6 +710,11 @@ async function indSave(id){
   try{if(c)await b.commit()}catch(e){alert('Could not save: '+e.message);return}
   alert(c?'Saved.':'No changes.');home();
 }
+async function toggleAuto(id){
+  const t=rawTests.find(x=>x.id===id);if(!t)return;const on=!t.autoSub;
+  try{await db.collection('tests').doc(id).update({autoSub:on})}catch(e){alert('Could not update: '+(e.message||e));return}
+  toast((on?'Auto-submit ON':'Auto-submit OFF')+' for "'+(t.title||'test')+'"');
+}
 function home(){normMine();wmOn=false;liveStop();
   draft=null;
   rootNext=isTeacher?(sec===null?'root':'sec'):(mySecs().length<2||!stuOpen?'root':'sec');
@@ -752,7 +757,7 @@ function home(){normMine();wmOn=false;liveStop();
     if(isTeacher){
       const dr=!pub&&!(t.publishAt>0),tn=dr?'':numTxt(t);
       o+=`<div class="card" style="${dr?'':'cursor:pointer;'}position:relative"${dr?'':` onclick="results('${t.id}')"`}>${tn?`<span style="position:absolute;top:6px;right:12px;font-size:11px;font-weight:700;color:var(--ac);letter-spacing:.3px">${tn}</span>`:''}<div class="row sp" style="flex-wrap:nowrap"><div style="min-width:0"><div class="row" style="gap:10px;flex-wrap:nowrap;align-items:flex-start"><b style="color:var(--ac);white-space:nowrap;padding-top:2px">Topic:</b><h2 style="margin:0">${t.dpp?'📘 DPP · ':''}${esc(t.title)}</h2></div><div class="mut" style="margin-top:6px">${info}</div></div></div>${dl}<div style="margin-top:${dr?0:6}px">${pub?'<span style="color:var(--ok)">● '+(t.publishAt>0&&t.published!==true?'Live (scheduled)':'Published')+'</span>':t.publishAt>0?'<span style="color:var(--ac)">⏰ Scheduled: '+fd(t.publishAt)+'</span>':''}${(t.assigned||[]).length?' <span class="bdg pz">👤 Assigned to '+t.assigned.length+'</span>':''}${(t.indiv||[]).length?' <span class="bdg pz">👤 Individual '+t.indiv.length+'</span>':''}</div>
-      <div class="g3" style="margin-top:12px" onclick="event.stopPropagation()"><button class="bl" onclick="togglePub('${t.id}',${!pub})">${pub?'Unpublish':'Publish'}</button><button class="bl" onclick="editTest('${t.id}')">✏️ Edit</button><button class="bl" onclick="confirmDel('${t.id}')">Delete</button><button class="bl" onclick="openPaper('${t.id}')">Question Paper</button><button class="bl" onclick="paperPdf('${t.id}',true)">Answer Key</button><button class="bl" onclick="editDl('${t.id}')">Deadline</button><button class="bl" style="grid-column:1/-1" onclick="schedOpen('${t.id}')">⏰ ${t.publishAt>0?'Change schedule':'Schedule publish'}</button><button class="bl" style="grid-column:1/-1" onclick="assignOpen('${t.id}')">${(!pub&&t.publishAt>0)?'👤 Give early access':'👤 Assign to students'}${(t.assigned||[]).length?' ('+t.assigned.length+')':''}</button>${dr?'<button class="bl" style="grid-column:1/-1;cursor:default">Draft</button>':'<button class="bl" style="grid-column:1/-1" onclick="results(\''+t.id+'\')">📊 Result</button>'}</div></div>`;
+      <div class="g3" style="margin-top:12px" onclick="event.stopPropagation()"><button class="bl" onclick="togglePub('${t.id}',${!pub})">${pub?'Unpublish':'Publish'}</button><button class="bl" onclick="editTest('${t.id}')">✏️ Edit</button><button class="bl" onclick="confirmDel('${t.id}')">Delete</button><button class="bl" onclick="openPaper('${t.id}')">Question Paper</button><button class="bl" onclick="paperPdf('${t.id}',true)">Answer Key</button><button class="bl" onclick="editDl('${t.id}')">Deadline</button><button class="bl" style="grid-column:1/-1" onclick="schedOpen('${t.id}')">⏰ ${t.publishAt>0?'Change schedule':'Schedule publish'}</button><button class="bl" style="grid-column:1/-1" onclick="assignOpen('${t.id}')">${(!pub&&t.publishAt>0)?'👤 Give early access':'👤 Assign to students'}${(t.assigned||[]).length?' ('+t.assigned.length+')':''}</button>${t.dpp?'':'<button class="bl" style="grid-column:1/-1" onclick="toggleAuto(\''+t.id+'\')">'+(t.autoSub?'🔒 Auto-submit if student leaves: ON (tap to turn OFF)':'⏸ Auto-submit if student leaves: OFF (tap to turn ON)')+'</button>'}${dr?'<button class="bl" style="grid-column:1/-1;cursor:default">Draft</button>':'<button class="bl" style="grid-column:1/-1" onclick="results(\''+t.id+'\')">📊 Result</button>'}</div></div>`;
       return;
     }
     o+=t.dpp?dppCard(t):stuTC(t);
@@ -2503,7 +2508,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(!timer&&!draft){const y=window.scrollY;home();window.scrollTo(0,y)}
 });
 // App version: always visible on every screen (login, home, tests, results)
-(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 30-Nov-F';
+(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 30-Nov-G';
 v.style.cssText='position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.7;color:#fff;text-shadow:0 1px 2px #000;z-index:9998;pointer-events:none';
 document.body.appendChild(v)})();
 init();
