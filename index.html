@@ -167,7 +167,7 @@ input[type=text],input[type=number],input[type=password],input[type=tel],input[t
 .tav{border:2px solid var(--bd)!important;box-shadow:none!important}
 [style*="margin-top:60px;color:#fff"] h1,[style*="margin-top:60px;color:#fff"] .wt{color:var(--ac)!important}
 [style*="position:fixed;right:8px;bottom:4px"]{color:var(--mut)!important;text-shadow:none!important}
-img[style*="border-radius:50%"][width="96"],img[style*="border-radius:50%"][width="50"],img[style*="border-radius:50%"][width="62"]{object-fit:contain!important;padding:9%;box-sizing:border-box;background:#fff}
+img[style*="border-radius:50%"][width="96"],img[style*="border-radius:50%"][width="50"],img[style*="border-radius:50%"][width="62"]{transform:scale(.86)!important;background:#fff}
 </style></head>
 <body>
 <main id="app"><div style="text-align:center;margin-top:60px;color:#fff"><div style="font-size:26px;font-weight:700">The Wave Academy</div><p class="mut">Loading…</p></div></main><div id="pp"></div>
@@ -2482,7 +2482,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(!timer&&!draft){const y=window.scrollY;home();window.scrollTo(0,y)}
 });
 // App version: always visible on every screen (login, home, tests, results)
-(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 30-Nov-B';
+(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 30-Nov-C';
 v.style.cssText='position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.7;color:#fff;text-shadow:0 1px 2px #000;z-index:9998;pointer-events:none';
 document.body.appendChild(v)})();
 init();
