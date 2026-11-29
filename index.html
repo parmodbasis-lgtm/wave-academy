@@ -496,7 +496,7 @@ function verifyScreen(u,msg){
 async function checkVerified(){const u=auth.currentUser;await u.reload();if(u.emailVerified){await u.getIdToken(true);location.reload()}else verifyScreen(u,'Not verified yet. Open the link in the email first.')}
 async function resendVerify(){const u=auth.currentUser;try{await u.sendEmailVerification();verifyScreen(u,'Email sent again.')}catch(e){verifyScreen(u,'Please wait a minute before trying again.')}}
 function classScreen(){h(logoTop()+`<div class="card"><h2>Choose your class</h2><select id="lc"><option value="">Select class</option>${clsOpts()}</select><br><br><button onclick="saveClass()">Continue</button></div>`)}
-async function saveClass(){const c=document.getElementById('lc').value;if(!c)return;const e=auth.currentUser.email;try{await db.collection('users').doc(uid).set({name:e,cls:c,sec:CLS[c],email:e,created:Date.now()});location.reload()}catch(x){alert('Could not save: '+(x.message||x))}}
+async function saveClass(){const c=document.getElementById('lc').value;if(!c)return;const e=auth.currentUser.email;try{await db.collection('users').doc(uid).set({name:e,cls:'',sec:'',reqCls:c,reqSec:CLS[c],email:e,created:Date.now(),pending:true});location.reload()}catch(x){alert('Could not save: '+(x.message||x))}}
 function logout(){auth.signOut()}
 
 const SECS=['Class IX','Class X','Physics XI','Physics XII'];
@@ -2501,7 +2501,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(!timer&&!draft){const y=window.scrollY;home();window.scrollTo(0,y)}
 });
 // App version: always visible on every screen (login, home, tests, results)
-(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 30-Nov-D';
+(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 30-Nov-E';
 v.style.cssText='position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.7;color:#fff;text-shadow:0 1px 2px #000;z-index:9998;pointer-events:none';
 document.body.appendChild(v)})();
 init();
