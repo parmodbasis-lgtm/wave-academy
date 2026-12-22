@@ -195,21 +195,16 @@ img[style*="border-radius:50%"][width="96"],img[style*="border-radius:50%"][widt
 #app .tc-i .o.b{background:#d3e7ff}
 #app .tc-i b{display:block;font-size:15px;line-height:1.2;color:#0c1330}
 #app .tc-i span{display:block;font-size:12px;line-height:1.25;color:#3a4257}
-#app .tc-g{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+#app .tc-g{display:grid;grid-template-columns:repeat(6,1fr);gap:12px 8px}
 #app .tc-g button{display:flex;align-items:center;justify-content:center;min-width:0;width:100%;line-height:1.15;-webkit-tap-highlight-color:transparent}
 #app .tc-g button:active{transform:translateY(1px)}
 #app .tc-g button:focus-visible,#app .tc-k:focus-visible,#app .tc-m button:focus-visible{outline:3px solid #f59e0b;outline-offset:1px}
 #app .tl{grid-column:span 2;flex-direction:column;gap:5px;min-height:78px;padding:8px 4px;color:#0c1330!important;font-size:15px;font-weight:700!important;border:1px solid!important;border-bottom-width:3px!important;border-radius:13px!important}
-#app .tl.h{grid-column:span 3}
 #app .tl.sky{background:linear-gradient(160deg,#e3f4ff,#a5dbff)!important;border-color:#3d9fe6!important}
 #app .tl.yel{background:linear-gradient(160deg,#fff3d0,#ffd979)!important;border-color:#dc9d1c!important}
 #app .tl.red{background:linear-gradient(160deg,#ffe1e9,#ff9fba)!important;border-color:#dc3a67!important}
-#app .tl.pur{background:linear-gradient(160deg,#ece3ff,#cbb5fa)!important;border-color:#8b63d9!important}
-#app .tl.grn{background:linear-gradient(160deg,#d9fdea,#91f0c5)!important;border-color:#1f9d63!important}
-#app .tl.blu{background:linear-gradient(160deg,#ddefff,#93c9ff)!important;border-color:#1f80e0!important}
-#app .tw{grid-column:span 3;gap:7px;min-height:50px;padding:6px!important;font-size:14px;font-weight:700!important;border-radius:13px!important}
+#app .tw{grid-column:1/-1;gap:12px;min-height:56px;padding:6px!important;font-size:20px;font-weight:700!important;border-radius:13px!important}
 #app .tw.p{background:linear-gradient(100deg,#8443d6,#4f2a9c)!important;border:1.5px solid #b48cf0!important}
-#app .tw.b{background:linear-gradient(100deg,#0d6fe0,#0640b4)!important;border:1.5px solid #6db4ff!important}
 #app .ta{grid-column:1/-1;gap:10px;min-height:56px;padding:8px 12px!important;background:linear-gradient(#fafbfd,#eceff5)!important;color:#0c1330!important;border:1px solid #c0cade!important;border-bottom-width:2px!important;border-radius:14px!important;font-size:15px;font-weight:700!important}
 #app .ta .l{flex:1;min-width:0;text-align:left}
 #app .ta .sw{flex:none;position:relative;width:66px;height:30px;border-radius:99px;background:#6b7280;color:#fff;font-size:13px;line-height:30px;text-align:right;padding:0 10px}
@@ -219,8 +214,8 @@ img[style*="border-radius:50%"][width="96"],img[style*="border-radius:50%"][widt
 #app .tr{position:relative;grid-column:1/-1;gap:12px;min-height:56px;font-size:20px;font-weight:700!important;background:linear-gradient(100deg,#178a45,#06663a 50%,#078a3c)!important;border:1.5px solid #4fdc8b!important;border-radius:14px!important}
 #app .tr .ar{position:absolute;right:16px}
 #app .tr.dr{background:#64748b!important;border-color:#a8b3c4!important;font-size:16px;cursor:default}
-@media(max-width:400px){#app .tc-i>div{gap:5px;padding:0 2px}#app .tc-i .o{width:28px;height:28px}#app .tc-i .o svg{width:17px;height:17px}#app .tc-i b{white-space:nowrap}}
-@media(max-width:350px){#app .tc-h{padding-left:8px;gap:5px}#app .tc-n{font-size:17px}#app .tc-h>svg:not(.sw){width:32px;height:32px}#app .tc-s{font-size:11px;padding:3px 8px}#app .tc-k{width:28px!important}#app .tc-i .o{width:24px;height:24px}#app .tc-i b{font-size:13px}#app .tc-i span{font-size:11px}#app .tl,#app .tw{font-size:13px}}
+@media(max-width:400px){#app .tc-i>div{gap:5px;padding:0 2px}#app .tc-i .o{width:28px;height:28px}#app .tc-i .o svg{width:17px;height:17px}#app .tc-i b,#app .tc-i span{white-space:nowrap}#app .tc-i span{font-size:11.5px}#app .ta{gap:7px;padding:8px!important;font-size:13px;letter-spacing:-.2px}#app .ta .l{white-space:nowrap}#app .ta>svg{width:28px;height:28px}#app .ta .sw{width:58px;padding:0 6px;font-size:11px;letter-spacing:0}#app .ta[aria-checked=true] .sw::before{left:31px}}
+@media(max-width:350px){#app .tc-h{padding-left:8px;gap:5px}#app .tc-n{font-size:17px}#app .tc-h>svg:not(.sw){width:32px;height:32px}#app .tc-s{font-size:11px;padding:3px 8px}#app .tc-k{width:28px!important}#app .tc-i .o{width:24px;height:24px}#app .tc-i b{font-size:13px}#app .tc-i span{font-size:10px}#app .tl{font-size:13px}#app .ta .l{white-space:normal}}
 </style></head>
 <body>
 <main id="app"><div style="text-align:center;margin-top:60px;color:#fff"><div style="font-size:26px;font-weight:700">The Wave Academy</div><p class="mut">Loading…</p></div></main><div id="pp"></div>
@@ -786,11 +781,7 @@ const TI=(()=>{const s=(w,b,x='')=>`<svg width="${w}" height="${w}" viewBox="0 0
   show:s(32,eye('')),
   edit:s(32,pen()),
   del:s(32,'<path d="M5 7.5h14l-1 13a2 2 0 0 1-2 1.8H8a2 2 0 0 1-2-1.8z" fill="#d3103f"/><rect x="3" y="4" width="18" height="3" rx="1.2" fill="#d3103f"/><path d="M9 4V2.3h6V4" stroke="#d3103f" stroke-width="1.8"/><path d="M9.3 11v7.5M12 11v7.5M14.7 11v7.5" stroke="#fff" stroke-width="1.5"/>'),
-  paper:s(32,'<path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#f1eaff" stroke="#5b21b6" stroke-width="2"/><path d="M15 2v5h5z" fill="#5b21b6" stroke="#5b21b6" stroke-width="1.5"/><path d="M8 11h7M8 14.5h8M8 18h5" stroke="#5b21b6" stroke-width="1.8"/>'),
-  key:s(32,'<path d="M13 11L4 20v2h3.5v-2.2h2.2v-2.3H12l3-3" fill="#0b8a43"/><circle cx="16" cy="8" r="6" fill="#0b8a43"/><circle cx="17.6" cy="6.4" r="1.8" fill="#d9fdea"/>'),
-  dead:s(32,cal('#0b63d1','<path d="M7.5 14.5l2 2 3.5-3.8" stroke="#0b63d1" stroke-width="2"/><circle cx="18.5" cy="18.5" r="4.7" fill="#e6f3ff" stroke="#0b63d1" stroke-width="1.7"/><path d="M18.5 16.3v2.4l1.5.8" stroke="#0b63d1" stroke-width="1.4"/>')),
-  sched:s(24,cal('#fff','<path d="M8.5 15l2.5 2.5 4.5-4.5" stroke="#fff" stroke-width="2"/>')),
-  grp:s(28,'<g fill="#e8f3ff"><circle cx="12" cy="8" r="3.4"/><path d="M6 19.5c0-4 2.6-6.3 6-6.3s6 2.3 6 6.3z"/><circle cx="4.8" cy="10" r="2.3"/><path d="M.5 18.5c0-3 1.7-5 4.3-5l1.2.2c-1 1.3-1.5 2.9-1.5 4.8z"/><circle cx="19.2" cy="10" r="2.3"/><path d="M23.5 18.5c0-3-1.7-5-4.3-5l-1.2.2c1 1.3 1.5 2.9 1.5 4.8z"/></g>'),
+  sched:s(28,cal('#fff','<path d="M8.5 15l2.5 2.5 4.5-4.5" stroke="#fff" stroke-width="2"/>')),
   pause:s(34,'<circle cx="12" cy="12" r="12" fill="#f57c00"/><path d="M9 8v8M15 8v8" stroke="#fff" stroke-width="3"/>'),
   lock:s(34,'<circle cx="12" cy="12" r="12" fill="#0a7a37"/><rect x="7" y="11" width="10" height="7" rx="1.5" fill="#fff"/><path d="M9 11V9a3 3 0 0 1 6 0v2" stroke="#fff" stroke-width="1.8"/>'),
   bars:s(28,'<g fill="#dcfce7"><rect x="2" y="14" width="5" height="8" rx="1"/><rect x="9.5" y="8.5" width="5" height="13.5" rx="1"/><rect x="17" y="2" width="5" height="20" rx="1"/></g>'),
@@ -809,14 +800,14 @@ function teacherCard(t){
   const stat=(ic,c,v,l)=>`<div><i class="o ${c}">${ic}</i><div>${v?`<b>${v}</b>`:''}<span>${l}</span></div></div>`;
   const tile=(c,ic,l,fn)=>`<button class="tl ${c}" onclick="${fn}">${ic}<span>${l}</span></button>`;
   const mi=(l,fn)=>`<button onclick="${fn}">${l}</button>`;
-  const edit=`editTest('${id}')`,paper=`openPaper('${id}')`,key=`paperPdf('${id}',true)`,res=`results('${id}')`,h2=t.dpp?' h':'';
+  const paper=`openPaper('${id}')`,key=`paperPdf('${id}',true)`,res=`results('${id}')`;
   const chips=(pub&&t.publishAt>0&&t.published!==true?'<span class="bdg md">⏰ Published by schedule</span>':'')+(sch?`<span class="bdg md">⏰ Opens ${dppDate(t.publishAt)}, ${tm(t.publishAt)}</span>`:'')+(nA?`<span class="bdg pz">👤 Assigned to ${nA}</span>`:'')+(nI?`<span class="bdg pz">👤 Individual ${nI}</span>`:'');
   return `<div class="card tc"${dr?'':` style="cursor:pointer" onclick="${res}"`}>
-    <div class="tc-h"><svg class="sw" viewBox="0 0 360 74" preserveAspectRatio="none" aria-hidden="true"><path d="M60 58C190 58 170 10 260 0H300C220 14 230 58 130 62z" fill="#1d6fe8" opacity=".55"/><path d="M90 60C210 56 200 16 300 0H330C250 20 240 62 150 64z" fill="#3b8cff" opacity=".28"/></svg>${TI.clip}<div class="tc-n">${(dr?'':numTxt(t))||(t.dpp?'DPP':'Test')}</div><div class="tc-s${sch?' sch':dr?' dr':''}">${pub?TI.tick+'Published':sch?'Scheduled':'Draft'}</div><button class="tc-k" aria-label="More options" aria-expanded="false" onclick="event.stopPropagation();tcMenu(this)">${TI.more}</button><div class="tc-m" onclick="event.stopPropagation();tcClose()">${mi('Edit',edit)}${mi('Question Paper',paper)}${mi('Answer Key',key)}${dr?'':mi('Result',res)}</div></div>
+    <div class="tc-h"><svg class="sw" viewBox="0 0 360 74" preserveAspectRatio="none" aria-hidden="true"><path d="M60 58C190 58 170 10 260 0H300C220 14 230 58 130 62z" fill="#1d6fe8" opacity=".55"/><path d="M90 60C210 56 200 16 300 0H330C250 20 240 62 150 64z" fill="#3b8cff" opacity=".28"/></svg>${TI.clip}<div class="tc-n">${(dr?'':numTxt(t))||(t.dpp?'DPP':'Test')}</div><div class="tc-s${sch?' sch':dr?' dr':''}">${pub?TI.tick+'Published':sch?'Scheduled':'Draft'}</div><button class="tc-k" aria-label="More options" aria-expanded="false" onclick="event.stopPropagation();tcMenu(this)">${TI.more}</button><div class="tc-m" onclick="event.stopPropagation();tcClose()">${mi('Question Paper',paper)}${mi('Answer Key',key)}${t.dpp?'':mi('Deadline',`editDl('${id}')`)}${mi((sch?'Give Early Access':'Assign to Students')+(nA?' ('+nA+')':''),`assignOpen('${id}')`)}</div></div>
     <div class="tc-b"><h2 class="tc-t">${esc(nm)}</h2>${dt?`<div class="tc-d">${TI.date}${esc(dt)}</div>`:''}${chips?`<div class="tc-c">${chips}</div>`:''}
     <div class="tc-i">${stat(TI.list,'',t.questions.length,'Questions')}${t.dpp?(t.dday?stat(TI.cal,'b',dppDate(t.dday),'Date'):''):stat(TI.clock,'b',durMin(t)+' min','Duration')+(t.deadline?stat(TI.cal,'',dlDay(t.deadline),'Due '+tm(t.deadline)):stat(TI.cal,'','','No Deadline'))}</div>
-    <div class="tc-g" onclick="event.stopPropagation()">${tile('sky',pub?TI.hide:TI.show,pub?'Unpublish':'Publish',`togglePub('${id}',${!pub})`)}${tile('yel',TI.edit,'Edit',edit)}${tile('red',TI.del,'Delete',`confirmDel('${id}')`)}${tile('pur'+h2,TI.paper,'Question Paper',paper)}${tile('grn'+h2,TI.key,'Answer Key',key)}${t.dpp?'':tile('blu',TI.dead,'Deadline',`editDl('${id}')`)}
-    <button class="tw p" onclick="schedOpen('${id}')">${TI.sched}<span>${t.publishAt>0?'Change Schedule':'Schedule Publish'}</span></button><button class="tw b" onclick="assignOpen('${id}')">${TI.grp}<span>${sch?'Give Early Access':'Assign to Students'}${nA?' ('+nA+')':''}</span></button>
+    <div class="tc-g" onclick="event.stopPropagation()">${tile('sky',pub?TI.hide:TI.show,pub?'Unpublish':'Publish',`togglePub('${id}',${!pub})`)}${tile('yel',TI.edit,'Edit',`editTest('${id}')`)}${tile('red',TI.del,'Delete',`confirmDel('${id}')`)}
+    <button class="tw p" onclick="schedOpen('${id}')">${TI.sched}<span>${t.publishAt>0?'Change Schedule':'Schedule'}</span></button>
     ${t.dpp?'':`<button class="ta" role="switch" aria-checked="${!!t.autoSub}" onclick="toggleAuto('${id}')">${t.autoSub?TI.lock:TI.pause}<span class="l">Auto-submit if student leaves</span><span class="sw" aria-hidden="true">${t.autoSub?'ON':'OFF'}</span></button>`}
     ${dr?'<button class="tr dr">Draft</button>':`<button class="tr" onclick="${res}">${TI.bars}<span>Result</span>${TI.go}</button>`}</div></div></div>`;
 }
@@ -2630,7 +2621,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(!timer&&!draft){const y=window.scrollY;home();window.scrollTo(0,y)}
 });
 // App version: always visible on every screen (login, home, tests, results)
-(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-A';
+(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-B';
 v.style.cssText='position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.7;color:#fff;text-shadow:0 1px 2px #000;z-index:9998;pointer-events:none';
 document.body.appendChild(v)})();
 init();
