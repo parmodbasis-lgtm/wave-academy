@@ -168,6 +168,11 @@ input[type=text],input[type=number],input[type=password],input[type=tel],input[t
 [style*="margin-top:60px;color:#fff"] h1,[style*="margin-top:60px;color:#fff"] .wt{color:var(--ac)!important}
 [style*="position:fixed;right:8px;bottom:4px"]{color:var(--mut)!important;text-shadow:none!important}
 img[style*="border-radius:50%"][width="96"],img[style*="border-radius:50%"][width="50"],img[style*="border-radius:50%"][width="62"]{transform:scale(.86)!important;background:#fff}
+/* Teacher home: classes as small tabs */
+.sgr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.sgr .card.opt{margin:0;padding:10px;gap:9px;min-width:0}
+.sgr .card.opt:last-child:nth-child(odd){grid-column:1/-1}
+.sgr .sic{margin:0}.sgr h2{margin:0;min-width:0;font-size:16px;white-space:nowrap}@media(max-width:350px){.sgr .card.opt{padding:8px;gap:7px}.sgr .sic{width:32px;height:32px;font-size:17px}.sgr h2{font-size:15px}}
 /* Teacher's test card */
 #app .tc{position:relative;padding:0!important;overflow:hidden;border-radius:20px!important;border:1px solid #d5deee!important;box-shadow:0 4px 14px rgba(13,42,102,.14)!important;color:#0c1330!important}
 #app .tc *{box-sizing:border-box}
@@ -832,7 +837,7 @@ function home(){normMine();wmOn=false;liveStop();
   if(isTeacher&&pdAdm)return pendingAdmin();
   if(sec===null){
     let o=hd+banner();
-    SECS.concat(tests.some(t=>!t.section)?['Other']:[]).forEach(s=>{const n=tests.filter(t=>(t.section||'Other')===s).length;o+=`<div class="card opt" style="display:block" onclick="flipOpen('${s}')"><div class="row sp"><div style="display:flex;align-items:center">${sic(s)}<h2 style="margin:0">${s}</h2></div><span class="mut">›</span></div></div>`});
+    o+=`<div class="sgr">${SECS.concat(tests.some(t=>!t.section)?['Other']:[]).map(s=>`<div class="card opt" onclick="flipOpen('${s}')">${sic(s)}<h2>${s}</h2></div>`).join('')}</div>`;
     return h(o+`<button class="gold" style="width:100%;padding:13px;margin-top:6px" onclick="indAdm=true;indList=null;home()">👤 Individual classes</button><button class="gold" style="width:100%;padding:13px;margin-top:8px" onclick="pdAdm=true;pdList=null;home()">🕒 Pending approvals</button><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px"><button class="bg" onclick="allStudents()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px">All students</button><button class="bg" onclick="logout()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px">Logout</button><button onclick="hardRefresh()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px;background:linear-gradient(145deg,#2f7cf6,#1748b8);color:#fff;border:1px solid #0d3a9a;border-radius:14px;font-weight:700;box-shadow:0 4px 12px rgba(23,72,184,.45)">Refresh</button></div>`);
   }
   const tb=(k,l)=>`<button class="gold ${stab===k?'on':''}" style="padding:12px 2px;min-width:0;white-space:nowrap;font-size:${isVidSec(sec)&&isTeacher?11:14}px" onclick="setTab('${k}')">${l}</button>`;
@@ -2650,7 +2655,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(!timer&&!draft){const y=window.scrollY;home();window.scrollTo(0,y)}
 });
 // App version: always visible on every screen (login, home, tests, results)
-(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-D';
+(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-E';
 v.style.cssText='position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.7;color:#fff;text-shadow:0 1px 2px #000;z-index:9998;pointer-events:none';
 document.body.appendChild(v)})();
 init();
