@@ -320,7 +320,7 @@ function init(){
       if(!isTeacher){try{(await db.collection('retakes').where('uid','==',uid).get()).docs.forEach(d=>{const x=d.data();allowed[x.testId]=x.allowed||1})}catch(e){}}
       if(!isTeacher)sec=mySec;
       if(!isTeacher&&myExpires>0&&Date.now()>=myExpires){expiredMode=true;const ds=await Promise.all(Object.keys(mine).map(id=>db.collection('tests').doc(id).get().catch(()=>null)));tests=ds.filter(d=>d&&d.exists).map(d=>({id:d.id,...d.data()}));loaded=true;if(!openHash())home();return}
-      const col=db.collection('tests'),upd=()=>{const mp=new Map();[].concat(...Object.values(parts)).forEach(x=>mp.set(x.id,x));rawTests=[...mp.values()].sort((a,b)=>b.created-a.created);applyVis();const sig=rawTests.map(t=>[t.id,t.published,t.publishAt,t.deadline,(t.assigned||[]).join(),(t.indiv||[]).join(),t.title,t.section,t.subject,(t.questions||[]).length,!!t.autoSub].join('~')).join('|');if(loaded&&sig===lastSig)return;lastSig=sig;const go=()=>{if(!timer&&!draft){const y=window.scrollY;if(!openHash())home();window.scrollTo(0,y)}};if(loaded&&!isTeacher&&!timer)refreshMine().then(go);else go();if(!isTeacher)autoLeft()},parts={},fail=()=>h('<div class="card">Could not load tests.</div>');
+      const col=db.collection('tests'),upd=()=>{const mp=new Map();[].concat(...Object.values(parts)).forEach(x=>mp.set(x.id,x));rawTests=[...mp.values()].sort((a,b)=>b.created-a.created);applyVis();const sig=rawTests.map(t=>[t.id,t.published,t.publishAt,t.deadline,(t.assigned||[]).join(),(t.indiv||[]).join(),t.title,t.section,t.subject,(t.questions||[]).length,!!t.autoSub,JSON.stringify((t.resch||{})[uid]||0)].join('~')).join('|');if(loaded&&sig===lastSig)return;lastSig=sig;const go=()=>{if(!timer&&!draft){const y=window.scrollY;if(!openHash())home();window.scrollTo(0,y)}};if(loaded&&!isTeacher&&!timer)refreshMine().then(go);else go();if(!isTeacher)autoLeft()},parts={},fail=()=>h('<div class="card">Could not load tests.</div>');
       if(isTeacher){const us=col.orderBy('created','desc').onSnapshot(s=>{parts.all=s.docs.map(d=>({id:d.id,...d.data()}));setTimeout(fixNums,500);parts.all.filter(t=>t.publishAt>0&&t.sched!==true).forEach(t=>{try{col.doc(t.id).update({sched:true}).catch(()=>{})}catch(e){}});upd()},fail);unsub=us}
       else{const us=mySecs().map(sc=>col.where('section','==',sc).where('published','==',true).onSnapshot(s=>{parts[sc]=s.docs.map(d=>({id:d.id,...d.data()}));upd()},fail));mySecs().forEach(sc=>us.push(col.where('section','==',sc).where('sched','==',true).onSnapshot(s=>{parts['sch'+sc]=s.docs.map(d=>({id:d.id,...d.data()}));upd()},()=>{})));us.push(col.where('assigned','array-contains',uid).onSnapshot(s=>{parts.asg=s.docs.map(d=>({id:d.id,...d.data()}));upd()},()=>{}));us.push(col.where('indiv','array-contains',uid).onSnapshot(s=>{parts.ind=s.docs.map(d=>({id:d.id,...d.data()}));upd()},()=>{}));unsub=()=>us.forEach(f=>f&&f())}
       loaded=true;if(!openHash())home();
@@ -574,14 +574,18 @@ const regAsg=t=>!isTeacher&&!!uid&&Array.isArray(t.assigned)&&t.assigned.include
 const isInd=t=>!isTeacher&&!!uid&&Array.isArray(t.indiv)&&t.indiv.includes(uid);
 const isAsg=t=>regAsg(t)||isInd(t);
 const pubNow=t=>t.published===true||(t.publishAt>0&&Date.now()>=t.publishAt);
-const locked=t=>!isTeacher&&t.published!==true&&t.publishAt>Date.now()&&!isAsg(t);
+// Reschedule for one student: tests/<id>.resch = {studentUid:{from,until}}. Until the student has taken the test, it replaces the test's own opening time and deadline
+const myRs=t=>!isTeacher&&!!uid&&!mine[t.id]&&t.resch&&t.resch[uid]||null;
+const opensAt=t=>{const r=myRs(t);return r?r.from:t.publishAt||0};
+const dueAt=t=>{const r=myRs(t);return r?r.until:isAsg(t)?0:t.deadline||0};
+const locked=t=>!isTeacher&&opensAt(t)>Date.now()&&(myRs(t)?!att[t.id]:t.published!==true&&!isAsg(t));
 const cdTxt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 let lockKey=null;
 async function lockTick(){
   if(isTeacher||!uid||timer||draft)return;
   if(!document.querySelector('.cdw'))return;
   const now=Date.now(),L=tests.filter(locked);
-  const key=L.map(t=>t.id+':'+(t.publishAt-now<=120000?1:0)).join()+'|'+tests.filter(t=>t.publishAt>0&&t.published!==true&&t.publishAt<=now).map(t=>t.id).join();
+  const key=L.map(t=>t.id+':'+(opensAt(t)-now<=120000?1:0)).join()+'|'+tests.filter(t=>t.publishAt>0&&t.published!==true&&t.publishAt<=now).map(t=>t.id).join();
   document.querySelectorAll('.cd').forEach(e=>{e.textContent=cdTxt(+e.dataset.at-now)});
   if(lockKey===null){lockKey=key;return}
   if(key!==lockKey){lockKey=key;applyVis();await refreshMine();const y=window.scrollY;home();window.scrollTo(0,y)}
@@ -596,7 +600,7 @@ function teacherTick(){
 }
 setInterval(()=>{lockTick();teacherTick()},1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){lockTick();teacherTick()}});
 const excl=t=>regAsg(t)&&!(pubNow(t)&&mySecs().includes(t.section));
-const over=t=>t.deadline&&Date.now()>t.deadline&&!isAsg(t);
+const over=t=>{const d=dueAt(t);return !!d&&Date.now()>d};
 function timeOver(){h('<div class="card" style="text-align:center"><div class="big" style="color:var(--bad)">Time Over!!!</div><p class="mut">This test is no longer available.</p></div><button onclick="home()">Back</button>')}
 const lob=()=>`<div style="margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="bg" onclick="logout()" style="width:100%;height:52px;margin:0;padding:0;font-size:16px">Logout</button><button id="srf" onclick="hardRefresh()" style="width:100%;height:52px;margin:0;padding:0;font-size:16px;background:linear-gradient(145deg,#2f7cf6,#1748b8);color:#fff;border:1px solid #0d3a9a;border-radius:14px;font-weight:700;box-shadow:0 4px 12px rgba(23,72,184,.45)">⟳ Refresh</button></div>`;
 const subTabs=()=>isSub(sec)?`<div class="tabg" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">${[['Science','💡 Science'],['Maths','📐 Maths']].map(a=>`<button class="gold ${subj===a[0]?'on':''}" style="padding:12px 2px;font-size:18.4px" onclick="subj='${a[0]}';home()">${a[1]}</button>`).join('')}</div>`:'';
@@ -619,7 +623,7 @@ function applyVis(){
   if(!isTeacher)rawTests.forEach(t=>{const a=att[t.id];if(t.ver&&a&&(a.updated||0)<t.ver&&!isAsg(t)&&!(mine[t.id]&&canRetake(t.id))){delete att[t.id];try{db.collection('users/'+uid+'/attempts').doc(t.id).delete().catch(()=>{})}catch(e){}}});
   tests=isTeacher?rawTests:rawTests.filter(t=>pubNow(t)||isAsg(t)||(t.publishAt>0&&mySecs().includes(t.section)));
   clearTimeout(schedT);
-  if(!isTeacher){const fut=rawTests.filter(t=>t.publishAt>0&&t.publishAt>Date.now()).map(t=>t.publishAt);
+  if(!isTeacher){const fut=rawTests.map(opensAt).filter(x=>x>Date.now());
     if(fut.length){const d=Math.min(Math.min(...fut)-Date.now()+400,2e9);schedT=setTimeout(async()=>{applyVis();if(!timer&&!draft){await refreshMine();const y=window.scrollY;home();window.scrollTo(0,y)}},d)}}
 }
 const lt=ms=>{const d=new Date(ms-new Date(ms).getTimezoneOffset()*60000);return d.toISOString().slice(0,16)};
@@ -631,7 +635,7 @@ function schedOpen(id){
 async function schedSave(id){
   const v=document.getElementById('sdt').value,hr=+document.getElementById('shr').value||2,ms=v?new Date(v).getTime():0;
   if(!ms||ms<=Date.now())return alert('Please choose a time in the future.');
-  try{await db.collection('tests').doc(id).update({published:false,sched:true,publishAt:ms,deadline:ms+hr*36e5,schedHrs:hr});alert('Scheduled for '+new Date(ms).toLocaleString()+'. Deadline: '+new Date(ms+hr*36e5).toLocaleString());home()}
+  try{await db.collection('tests').doc(id).update({published:false,sched:true,publishAt:ms,deadline:ms+hr*36e5,schedHrs:hr,resch:{}});alert('Scheduled for '+new Date(ms).toLocaleString()+'. Deadline: '+new Date(ms+hr*36e5).toLocaleString());home()}
   catch(e){alert('Could not save: '+(e.message||e)+'. Make sure you published the latest Firebase rules.')}
 }
 async function schedClear(id){
@@ -677,9 +681,9 @@ async function asgSave(){
   catch(e){alert('Could not save: '+(e.message||e)+'. Make sure you published the latest Firebase rules.')}
 }
 function stuTC(t){
-  if(locked(t)){const left=t.publishAt-Date.now(),soon=left<=120000;
-    return `<div class="card cdw" data-id="${t.id}"><div class="row sp"><div><h2>${numTxt(t)?'<span style="color:var(--ac)">'+numTxt(t)+'</span> · ':''}${esc(t.title)}<span class="bdg n">🔒 Upcoming</span></h2><div class="mut">${t.questions.length} questions · ${durMin(t)} min</div>${soon?`<div style="margin-top:8px;font-size:15px">Starts in</div><div class="big cd" data-at="${t.publishAt}" style="color:var(--ac)">${cdTxt(left)}</div>`:`<div style="margin-top:6px">🕒 Opens on ${new Date(t.publishAt).toLocaleString()}</div><div class="mut">A countdown will appear 2 minutes before the start.</div>`}</div><div class="row"><button disabled style="opacity:.5">Start</button></div></div></div>`}
-  const done=mine[t.id],a=att[t.id],all=mineAll[t.id]||[],rt=canRetake(t.id),info=`${t.questions.length} questions · ${durMin(t)} min${t.deadline&&!isAsg(t)?' · until '+new Date(t.deadline).toLocaleString():''}`;
+  if(locked(t)){const left=opensAt(t)-Date.now(),soon=left<=120000;
+    return `<div class="card cdw" data-id="${t.id}"><div class="row sp"><div><h2>${numTxt(t)?'<span style="color:var(--ac)">'+numTxt(t)+'</span> · ':''}${esc(t.title)}<span class="bdg n">🔒 Upcoming</span></h2><div class="mut">${t.questions.length} questions · ${durMin(t)} min</div>${soon?`<div style="margin-top:8px;font-size:15px">Starts in</div><div class="big cd" data-at="${opensAt(t)}" style="color:var(--ac)">${cdTxt(left)}</div>`:`<div style="margin-top:6px">🕒 ${myRs(t)?'Rescheduled for you. ':''}Opens on ${new Date(opensAt(t)).toLocaleString()}</div><div class="mut">A countdown will appear 2 minutes before the start.</div>`}</div><div class="row"><button disabled style="opacity:.5">Start</button></div></div></div>`}
+  const done=mine[t.id],a=att[t.id],all=mineAll[t.id]||[],rt=canRetake(t.id),info=`${t.questions.length} questions · ${durMin(t)} min${dueAt(t)?' · until '+new Date(dueAt(t)).toLocaleString():''}`;
     const pcx=done&&done.total?Math.max(0,Math.round(done.score/done.total*100)):0,bd=rt?'<span class="bdg pz">🔁 Retake</span>':done?`<span class="bdg ${pcx>=60?'ok':pcx>=35?'md':'lo'}">Score ${pcx}%</span>`:a?'<span class="bdg md">⏸ In progress</span>':over(t)?'':'<span class="bdg n">🆕 New</span>';
     return `<div class="card"><div class="row sp"><div><h2>${numTxt(t)?'<span style="color:var(--ac)">'+numTxt(t)+'</span> · ':''}${esc(t.title)}${bd}</h2><div class="mut">${info}</div>${a&&(!done||rt)?`<div class="mut">⏸ Paused · ${clk(a.remaining)} left</div>`:''}${all.length>1?`<div class="mut" style="margin-top:4px">${all.map((r,i)=>'Attempt '+(i+1)+': '+r.score+'/'+r.total).join(' · ')}</div>`:''}${rt?`<div style="margin-top:4px;color:var(--ac)">🔁 Your teacher has reassigned this test</div>`:''}</div>
     <div class="row">${done?`<b>${done.score}/${done.total}</b>${all.length>1?all.map((r,i)=>`<button onclick="showReview('${t.id}','',${i})">Attempt ${i+1}</button>`).join(''):''}${rt?`<button onclick="start('${t.id}')">${a?'Resume':'🔁 Retake'}</button>`:''}`:(a?`<button onclick="start('${t.id}')">Resume</button>`:(over(t)?`<b style="color:var(--bad)">Time Over!!!</b>`:`<button onclick="start('${t.id}')">Start</button>`))}</div>${done&&all.length<=1?`<button onclick="showReview('${t.id}')" style="width:100%;margin-top:10px">📖 View answers</button>`:''}</div></div>`;
@@ -696,7 +700,8 @@ async function saveAccess(id){
 const dppCard=t=>{const done=mine[t.id],a=att[t.id];return `<div class="card"><h2 style="margin:0">${esc(t.title)}</h2><div class="mut" style="margin-top:6px">Topic : ${esc(t.concept||'-')}</div><div class="mut">Date : ${dppDate(t.dday)}</div><div class="mut">No. of Questions : ${String(t.questions.length).padStart(2,'0')}</div>${done?`<div style="margin-top:6px"><b>Score : ${done.score}/${done.total}</b></div>`:''}<div class="row" style="margin-top:10px">${done?`<button onclick="showReview('${t.id}')">📖 View answers</button>`:`<button onclick="start('${t.id}')">${a?'Resume':'Start'}</button>`}</div></div>`};
 const disSet=()=>{try{return JSON.parse(localStorage.getItem('wa_dis')||'[]')}catch(e){return []}};
 function disNote(id){try{const a=disSet();a.push(id);localStorage.setItem('wa_dis',JSON.stringify(a.slice(-50)))}catch(e){}home()}
-const noteBox=()=>{if(isTeacher)return '';const dis=disSet();return tests.filter(t=>t.publishAt>0&&pubNow(t)&&!mine[t.id]&&!over(t)&&!dis.includes(t.id)).map(t=>`<div class="card" style="border-color:#e0aa00"><div class="row sp" style="flex-wrap:nowrap"><div><b>📣 New test available</b><div>${esc(t.title)}</div><div class="mut">${t.deadline?'Open until '+new Date(t.deadline).toLocaleString():''}</div></div><div style="display:flex;gap:6px;flex-shrink:0"><button onclick="start('${t.id}')">Start</button><button class="sec" onclick="disNote('${t.id}')">✕</button></div></div></div>`).join('')};
+const noteKey=t=>{const r=myRs(t);return r?t.id+':'+r.from:t.id};
+const noteBox=()=>{if(isTeacher)return '';const dis=disSet();return tests.filter(t=>(myRs(t)||t.publishAt>0&&pubNow(t))&&!locked(t)&&!mine[t.id]&&!over(t)&&!dis.includes(noteKey(t))).map(t=>`<div class="card" style="border-color:#e0aa00"><div class="row sp" style="flex-wrap:nowrap"><div><b>📣 ${myRs(t)?'Test rescheduled for you':'New test available'}</b><div>${esc(t.title)}</div><div class="mut">${dueAt(t)?'Open until '+new Date(dueAt(t)).toLocaleString():''}</div></div><div style="display:flex;gap:6px;flex-shrink:0"><button onclick="start('${t.id}')">Start</button><button class="sec" onclick="disNote('${noteKey(t)}')">✕</button></div></div></div>`).join('')};
 const asgBox=()=>{const L=isTeacher?[]:tests.filter(excl);return L.length?`<h2 style="margin:14px 0 0">⭐ Assigned to you</h2><p class="mut" style="margin:2px 0 0">Your teacher gave you these tests.</p>`+L.map(stuTC).join(''):''};
 function stuCard(sc){
   if(isTeacher)return '';
@@ -802,11 +807,11 @@ function teacherCard(t){
   const mi=(l,fn)=>`<button onclick="${fn}">${l}</button>`;
   const paper=`openPaper('${id}')`,key=`paperPdf('${id}',true)`,res=`results('${id}')`;
   const chips=(pub&&t.publishAt>0&&t.published!==true?'<span class="bdg md">⏰ Published by schedule</span>':'')+(sch?`<span class="bdg md">⏰ Opens ${dppDate(t.publishAt)}, ${tm(t.publishAt)}</span>`:'')+(nA?`<span class="bdg pz">👤 Assigned to ${nA}</span>`:'')+(nI?`<span class="bdg pz">👤 Individual ${nI}</span>`:'');
-  return `<div class="card tc"${dr?'':` style="cursor:pointer" onclick="${res}"`}>
-    <div class="tc-h"><svg class="sw" viewBox="0 0 360 74" preserveAspectRatio="none" aria-hidden="true"><path d="M60 58C190 58 170 10 260 0H300C220 14 230 58 130 62z" fill="#1d6fe8" opacity=".55"/><path d="M90 60C210 56 200 16 300 0H330C250 20 240 62 150 64z" fill="#3b8cff" opacity=".28"/></svg>${TI.clip}<div class="tc-n">${(dr?'':numTxt(t))||(t.dpp?'DPP':'Test')}</div><div class="tc-s${sch?' sch':dr?' dr':''}">${pub?TI.tick+'Published':sch?'Scheduled':'Draft'}</div><button class="tc-k" aria-label="More options" aria-expanded="false" onclick="event.stopPropagation();tcMenu(this)">${TI.more}</button><div class="tc-m" onclick="event.stopPropagation();tcClose()">${mi('Question Paper',paper)}${mi('Answer Key',key)}${t.dpp?'':mi('Deadline',`editDl('${id}')`)}${mi((sch?'Give Early Access':'Assign to Students')+(nA?' ('+nA+')':''),`assignOpen('${id}')`)}</div></div>
+  return `<div class="card tc">
+    <div class="tc-h"><svg class="sw" viewBox="0 0 360 74" preserveAspectRatio="none" aria-hidden="true"><path d="M60 58C190 58 170 10 260 0H300C220 14 230 58 130 62z" fill="#1d6fe8" opacity=".55"/><path d="M90 60C210 56 200 16 300 0H330C250 20 240 62 150 64z" fill="#3b8cff" opacity=".28"/></svg>${TI.clip}<div class="tc-n">${(dr?'':numTxt(t))||(t.dpp?'DPP':'Test')}</div><div class="tc-s${sch?' sch':dr?' dr':''}">${pub?TI.tick+'Published':sch?'Scheduled':'Draft'}</div><button class="tc-k" aria-label="More options" aria-expanded="false" onclick="tcMenu(this)">${TI.more}</button><div class="tc-m">${mi('Question Paper',paper)}${mi('Answer Key',key)}</div></div>
     <div class="tc-b"><h2 class="tc-t">${esc(nm)}</h2>${dt?`<div class="tc-d">${TI.date}${esc(dt)}</div>`:''}${chips?`<div class="tc-c">${chips}</div>`:''}
     <div class="tc-i">${stat(TI.list,'',t.questions.length,'Questions')}${t.dpp?(t.dday?stat(TI.cal,'b',dppDate(t.dday),'Date'):''):stat(TI.clock,'b',durMin(t)+' min','Duration')+(t.deadline?stat(TI.cal,'',dlDay(t.deadline),'Due '+tm(t.deadline)):stat(TI.cal,'','','No Deadline'))}</div>
-    <div class="tc-g" onclick="event.stopPropagation()">${tile('sky',pub?TI.hide:TI.show,pub?'Unpublish':'Publish',`togglePub('${id}',${!pub})`)}${tile('yel',TI.edit,'Edit',`editTest('${id}')`)}${tile('red',TI.del,'Delete',`confirmDel('${id}')`)}
+    <div class="tc-g">${tile('sky',pub?TI.hide:TI.show,pub?'Unpublish':'Publish',`togglePub('${id}',${!pub})`)}${tile('yel',TI.edit,'Edit',`editTest('${id}')`)}${tile('red',TI.del,'Delete',`confirmDel('${id}')`)}
     <button class="tw p" onclick="schedOpen('${id}')">${TI.sched}<span>${t.publishAt>0?'Change Schedule':'Schedule'}</span></button>
     ${t.dpp?'':`<button class="ta" role="switch" aria-checked="${!!t.autoSub}" onclick="toggleAuto('${id}')">${t.autoSub?TI.lock:TI.pause}<span class="l">Auto-submit if student leaves</span><span class="sw" aria-hidden="true">${t.autoSub?'ON':'OFF'}</span></button>`}
     ${dr?'<button class="tr dr">Draft</button>':`<button class="tr" onclick="${res}">${TI.bars}<span>Result</span>${TI.go}</button>`}</div></div></div>`;
@@ -2446,10 +2451,32 @@ function flipOpen(name){
   };
   requestAnimationFrame(step);
 }
-function notTaken(u){
+function notTaken(u,form){
   const x=rcache.rows.find(r=>r.uid===u),e=document.getElementById('nt');if(!x||!e)return;
-  e.innerHTML=`<div class="card" style="border-color:#d64545"><b>${esc(x.name)}</b><div class="mut">${esc(x.mobile||'')}</div><p style="margin:6px 0 0;color:#d64545">Has not attempted this test yet.</p></div>`;
+  const t=tests.find(z=>z.id===rcache.t.id)||rcache.t,rs=(t.resch||{})[u],when=ms=>dppDate(ms)+', '+new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:true}).toUpperCase();
+  let b='';
+  if(t.dpp)b='';   // a DPP has no deadline, the student can take it any time
+  else if(form){
+    const at=rs&&rs.from>Date.now()?rs.from:Math.ceil((Date.now()+36e5)/36e5)*36e5,hrs=rs?Math.round((rs.until-rs.from)/36e5):2;
+    b=`<div style="margin-top:12px"><label class="mut">New date and time</label><input type="datetime-local" id="rsd" value="${lt(at)}"><label class="mut">Student can start the test for</label><select id="rsh">${[1,2,3,24].map(n=>`<option value="${n}" ${n===hrs?'selected':''}>${n} hour${n>1?'s':''}</option>`).join('')}</select><p class="mut" style="margin:8px 0">Only ${esc(x.name)} gets this new time. Nothing changes for other students.</p><div class="row"><button onclick="reschSave('${u}')">Save</button><button class="sec" onclick="notTaken('${u}')">Cancel</button></div></div>`;
+  }else b=(rs?`<p style="margin:10px 0 0">🗓 <b>${rs.until<Date.now()?'Rescheduled time is over':'Rescheduled'}</b><br>${when(rs.from)} to ${when(rs.until)}</p>`:'')+`<div class="row" style="margin-top:12px"><button onclick="notTaken('${u}',true)">🗓 ${rs?'Change time':'Reschedule test'}</button>${rs?`<button class="sec" onclick="reschClear('${u}')">Remove</button>`:''}</div>`;
+  e.innerHTML=`<div class="card" style="border-color:#d64545"><b>${esc(x.name)}</b><div class="mut">${esc(x.mobile||'')}</div><p style="margin:6px 0 0;color:#d64545">Has not attempted this test yet.</p>${b}</div>`;
   e.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+async function reschSet(u,v){
+  const id=rcache.t.id;
+  try{await db.collection('tests').doc(id).update({['resch.'+u]:v||firebase.firestore.FieldValue.delete()})}
+  catch(e){alert('Could not save: '+(e.message||e));return false}
+  return true;
+}
+async function reschSave(u){
+  const v=document.getElementById('rsd').value,hr=+document.getElementById('rsh').value||2,ms=v?new Date(v).getTime():0;
+  if(!ms||ms<Date.now()-6e5)return alert('Please choose a time in the future.');
+  if(await reschSet(u,{from:ms,until:ms+hr*36e5})){toast('Test rescheduled');notTaken(u)}
+}
+async function reschClear(u){
+  if(!confirm('Remove the new time for this student?'))return;
+  if(await reschSet(u,null)){toast('Reschedule removed');notTaken(u)}
 }
 function analysis(u,k){
   const t=rcache.t,x=rcache.rows.find(r=>r.uid===u);if(!x||!x.res)return;
@@ -2567,7 +2594,7 @@ async function togglePub(id,v){
       if(!confirm(n?'Unpublish this test?\n\n'+n+' student(s) have taken it. Their results for this test will be PERMANENTLY DELETED (also from their progress). This cannot be undone.':'Unpublish this test?'))return;
       if(n)await wipeResults(id,keep,null);
     }
-    const tt=tests.find(x=>x.id===id),up={published:v,publishAt:0,sched:false,ver:Date.now()};if(v)up.pubAt=Date.now();if(v&&tt&&tt.publishAt>0)up.deadline=0;
+    const tt=tests.find(x=>x.id===id),up={published:v,publishAt:0,sched:false,ver:Date.now(),resch:{}};if(v)up.pubAt=Date.now();if(v&&tt&&tt.publishAt>0)up.deadline=0;
     await db.collection('tests').doc(id).update(up);
   }catch(e){alert('Could not change: '+(e.message||e))}
 }
@@ -2621,7 +2648,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(!timer&&!draft){const y=window.scrollY;home();window.scrollTo(0,y)}
 });
 // App version: always visible on every screen (login, home, tests, results)
-(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-B';
+(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-C';
 v.style.cssText='position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.7;color:#fff;text-shadow:0 1px 2px #000;z-index:9998;pointer-events:none';
 document.body.appendChild(v)})();
 init();
