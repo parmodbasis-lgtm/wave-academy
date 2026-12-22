@@ -168,6 +168,59 @@ input[type=text],input[type=number],input[type=password],input[type=tel],input[t
 [style*="margin-top:60px;color:#fff"] h1,[style*="margin-top:60px;color:#fff"] .wt{color:var(--ac)!important}
 [style*="position:fixed;right:8px;bottom:4px"]{color:var(--mut)!important;text-shadow:none!important}
 img[style*="border-radius:50%"][width="96"],img[style*="border-radius:50%"][width="50"],img[style*="border-radius:50%"][width="62"]{transform:scale(.86)!important;background:#fff}
+/* Teacher's test card */
+#app .tc{position:relative;padding:0!important;overflow:hidden;border-radius:20px!important;border:1px solid #d5deee!important;box-shadow:0 4px 14px rgba(13,42,102,.14)!important;color:#0c1330!important}
+#app .tc *{box-sizing:border-box}
+#app .tc svg{display:block;flex:none}
+#app .tc-h{position:relative;display:flex;align-items:center;gap:8px;height:74px;padding:0 6px 20px 14px;background:linear-gradient(100deg,#04194a,#062a78 55%,#04194a);color:#fff}
+#app .tc-h .sw{position:absolute;inset:0;width:100%;height:100%}
+#app .tc-n{position:relative;flex:1;min-width:0;font-size:20px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .tc-h>svg:not(.sw){position:relative}
+#app .tc-s{position:relative;flex:none;display:flex;align-items:center;gap:5px;padding:4px 11px;border-radius:99px;font-size:13px;font-weight:700;color:#fff;background:linear-gradient(#0f9a45,#067a33);border:1.5px solid #7be3a0}
+#app .tc-s.sch{background:linear-gradient(#d97706,#b45309);border-color:#fcd38a}
+#app .tc-s.dr{background:linear-gradient(#64748b,#475569);border-color:#cbd5e1}
+#app .tc-k{position:relative;flex:none;width:36px!important;height:44px;padding:0!important;display:flex;align-items:center;justify-content:center;background:transparent!important}
+#app .tc-m{display:none;position:absolute;top:50px;right:10px;z-index:5;min-width:170px;padding:6px;background:#fff;border:1px solid #d5deee;border-radius:12px;box-shadow:0 10px 26px rgba(4,25,74,.3)}
+#app .tc-m.on{display:block}
+#app .tc-m button{display:block;width:100%;text-align:left;padding:11px 12px;background:#fff!important;color:#0c1330!important;font-size:15px}
+#app .tc-m button:active{background:#eef3fc!important}
+#app .tc-b{position:relative;margin-top:-20px;padding:14px 12px 14px;background:#fff;border-radius:18px 18px 0 0}
+#app .tc-t{margin:0 6px;font-size:20px;line-height:1.25;font-weight:750;color:#0c1330;overflow-wrap:anywhere}
+#app .tc-d{display:flex;align-items:center;gap:8px;margin:5px 6px 0;font-size:15px;color:#3a4257}
+#app .tc-c{display:flex;flex-wrap:wrap;gap:6px;margin:8px 6px 0}#app .tc-c .bdg{margin:0}
+#app .tc-i{display:flex;margin:12px 0;padding:10px 0;background:linear-gradient(#fbfcff,#eef3fc);border:1px solid #c5d1e8;border-bottom-width:2px;border-radius:14px}
+#app .tc-i>div{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 4px}
+#app .tc-i>div+div{border-left:1.5px solid #a9bbdc}
+#app .tc-i .o{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e4dafc}
+#app .tc-i .o.b{background:#d3e7ff}
+#app .tc-i b{display:block;font-size:15px;line-height:1.2;color:#0c1330}
+#app .tc-i span{display:block;font-size:12px;line-height:1.25;color:#3a4257}
+#app .tc-g{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+#app .tc-g button{display:flex;align-items:center;justify-content:center;min-width:0;width:100%;line-height:1.15;-webkit-tap-highlight-color:transparent}
+#app .tc-g button:active{transform:translateY(1px)}
+#app .tc-g button:focus-visible,#app .tc-k:focus-visible,#app .tc-m button:focus-visible{outline:3px solid #f59e0b;outline-offset:1px}
+#app .tl{grid-column:span 2;flex-direction:column;gap:5px;min-height:78px;padding:8px 4px;color:#0c1330!important;font-size:15px;font-weight:700!important;border:1px solid!important;border-bottom-width:3px!important;border-radius:13px!important}
+#app .tl.h{grid-column:span 3}
+#app .tl.sky{background:linear-gradient(160deg,#e3f4ff,#a5dbff)!important;border-color:#3d9fe6!important}
+#app .tl.yel{background:linear-gradient(160deg,#fff3d0,#ffd979)!important;border-color:#dc9d1c!important}
+#app .tl.red{background:linear-gradient(160deg,#ffe1e9,#ff9fba)!important;border-color:#dc3a67!important}
+#app .tl.pur{background:linear-gradient(160deg,#ece3ff,#cbb5fa)!important;border-color:#8b63d9!important}
+#app .tl.grn{background:linear-gradient(160deg,#d9fdea,#91f0c5)!important;border-color:#1f9d63!important}
+#app .tl.blu{background:linear-gradient(160deg,#ddefff,#93c9ff)!important;border-color:#1f80e0!important}
+#app .tw{grid-column:span 3;gap:7px;min-height:50px;padding:6px!important;font-size:14px;font-weight:700!important;border-radius:13px!important}
+#app .tw.p{background:linear-gradient(100deg,#8443d6,#4f2a9c)!important;border:1.5px solid #b48cf0!important}
+#app .tw.b{background:linear-gradient(100deg,#0d6fe0,#0640b4)!important;border:1.5px solid #6db4ff!important}
+#app .ta{grid-column:1/-1;gap:10px;min-height:56px;padding:8px 12px!important;background:linear-gradient(#fafbfd,#eceff5)!important;color:#0c1330!important;border:1px solid #c0cade!important;border-bottom-width:2px!important;border-radius:14px!important;font-size:15px;font-weight:700!important}
+#app .ta .l{flex:1;min-width:0;text-align:left}
+#app .ta .sw{flex:none;position:relative;width:66px;height:30px;border-radius:99px;background:#6b7280;color:#fff;font-size:13px;line-height:30px;text-align:right;padding:0 10px}
+#app .ta .sw::before{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+#app .ta[aria-checked=true] .sw{background:#0a7a37;text-align:left}
+#app .ta[aria-checked=true] .sw::before{left:39px}
+#app .tr{position:relative;grid-column:1/-1;gap:12px;min-height:56px;font-size:20px;font-weight:700!important;background:linear-gradient(100deg,#178a45,#06663a 50%,#078a3c)!important;border:1.5px solid #4fdc8b!important;border-radius:14px!important}
+#app .tr .ar{position:absolute;right:16px}
+#app .tr.dr{background:#64748b!important;border-color:#a8b3c4!important;font-size:16px;cursor:default}
+@media(max-width:400px){#app .tc-i>div{gap:5px;padding:0 2px}#app .tc-i .o{width:28px;height:28px}#app .tc-i .o svg{width:17px;height:17px}#app .tc-i b{white-space:nowrap}}
+@media(max-width:350px){#app .tc-h{padding-left:8px;gap:5px}#app .tc-n{font-size:17px}#app .tc-h>svg:not(.sw){width:32px;height:32px}#app .tc-s{font-size:11px;padding:3px 8px}#app .tc-k{width:28px!important}#app .tc-i .o{width:24px;height:24px}#app .tc-i b{font-size:13px}#app .tc-i span{font-size:11px}#app .tl,#app .tw{font-size:13px}}
 </style></head>
 <body>
 <main id="app"><div style="text-align:center;margin-top:60px;color:#fff"><div style="font-size:26px;font-weight:700">The Wave Academy</div><p class="mut">Loading…</p></div></main><div id="pp"></div>
@@ -272,7 +325,7 @@ function init(){
       if(!isTeacher){try{(await db.collection('retakes').where('uid','==',uid).get()).docs.forEach(d=>{const x=d.data();allowed[x.testId]=x.allowed||1})}catch(e){}}
       if(!isTeacher)sec=mySec;
       if(!isTeacher&&myExpires>0&&Date.now()>=myExpires){expiredMode=true;const ds=await Promise.all(Object.keys(mine).map(id=>db.collection('tests').doc(id).get().catch(()=>null)));tests=ds.filter(d=>d&&d.exists).map(d=>({id:d.id,...d.data()}));loaded=true;if(!openHash())home();return}
-      const col=db.collection('tests'),upd=()=>{const mp=new Map();[].concat(...Object.values(parts)).forEach(x=>mp.set(x.id,x));rawTests=[...mp.values()].sort((a,b)=>b.created-a.created);applyVis();const sig=rawTests.map(t=>[t.id,t.published,t.publishAt,t.deadline,(t.assigned||[]).join(),(t.indiv||[]).join(),t.title,t.section,t.subject,(t.questions||[]).length].join('~')).join('|');if(loaded&&sig===lastSig)return;lastSig=sig;const go=()=>{if(!timer&&!draft){const y=window.scrollY;if(!openHash())home();window.scrollTo(0,y)}};if(loaded&&!isTeacher&&!timer)refreshMine().then(go);else go();if(!isTeacher)autoLeft()},parts={},fail=()=>h('<div class="card">Could not load tests.</div>');
+      const col=db.collection('tests'),upd=()=>{const mp=new Map();[].concat(...Object.values(parts)).forEach(x=>mp.set(x.id,x));rawTests=[...mp.values()].sort((a,b)=>b.created-a.created);applyVis();const sig=rawTests.map(t=>[t.id,t.published,t.publishAt,t.deadline,(t.assigned||[]).join(),(t.indiv||[]).join(),t.title,t.section,t.subject,(t.questions||[]).length,!!t.autoSub].join('~')).join('|');if(loaded&&sig===lastSig)return;lastSig=sig;const go=()=>{if(!timer&&!draft){const y=window.scrollY;if(!openHash())home();window.scrollTo(0,y)}};if(loaded&&!isTeacher&&!timer)refreshMine().then(go);else go();if(!isTeacher)autoLeft()},parts={},fail=()=>h('<div class="card">Could not load tests.</div>');
       if(isTeacher){const us=col.orderBy('created','desc').onSnapshot(s=>{parts.all=s.docs.map(d=>({id:d.id,...d.data()}));setTimeout(fixNums,500);parts.all.filter(t=>t.publishAt>0&&t.sched!==true).forEach(t=>{try{col.doc(t.id).update({sched:true}).catch(()=>{})}catch(e){}});upd()},fail);unsub=us}
       else{const us=mySecs().map(sc=>col.where('section','==',sc).where('published','==',true).onSnapshot(s=>{parts[sc]=s.docs.map(d=>({id:d.id,...d.data()}));upd()},fail));mySecs().forEach(sc=>us.push(col.where('section','==',sc).where('sched','==',true).onSnapshot(s=>{parts['sch'+sc]=s.docs.map(d=>({id:d.id,...d.data()}));upd()},()=>{})));us.push(col.where('assigned','array-contains',uid).onSnapshot(s=>{parts.asg=s.docs.map(d=>({id:d.id,...d.data()}));upd()},()=>{}));us.push(col.where('indiv','array-contains',uid).onSnapshot(s=>{parts.ind=s.docs.map(d=>({id:d.id,...d.data()}));upd()},()=>{}));unsub=()=>us.forEach(f=>f&&f())}
       loaded=true;if(!openHash())home();
@@ -715,6 +768,58 @@ async function toggleAuto(id){
   try{await db.collection('tests').doc(id).update({autoSub:on})}catch(e){alert('Could not update: '+(e.message||e));return}
   toast((on?'Auto-submit ON':'Auto-submit OFF')+' for "'+(t.title||'test')+'"');
 }
+// Teacher's test card
+const TI=(()=>{const s=(w,b,x='')=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${x}>${b}</svg>`;
+  const cal=(c,b)=>`<rect x="3" y="5" width="18" height="16" rx="3" stroke="${c}" stroke-width="2"/><path d="M3 10h18M8 2.5v4M16 2.5v4" stroke="${c}" stroke-width="2"/>${b}`;
+  const dots=c=>`<path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" stroke="${c}" stroke-width="2.2"/>`;
+  const eye=b=>`<circle cx="12" cy="12" r="11.5" fill="#0b57c4"/><path d="M4.5 12s2.8-4.7 7.5-4.7 7.5 4.7 7.5 4.7-2.8 4.7-7.5 4.7S4.5 12 4.5 12z" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="2.2" fill="#fff"/>${b}`;
+  const pen=(tr='')=>`<g transform="${tr}"><path d="M3 21l1.3-5L15.5 4.8l3.7 3.7L8 19.7z" fill="#ffb020"/><path d="M6.2 17.8L17.4 6.6l1.8 1.9L8 19.7z" fill="#f08c00"/><path d="M3 21l1.3-5L8 19.7z" fill="#ffe2b8"/><path d="M3 21l.6-2.3 1.7 1.7z" fill="#3b1d0a"/><path d="M15.5 4.8l1.6-1.6a1.6 1.6 0 0 1 2.3 0l1.4 1.4a1.6 1.6 0 0 1 0 2.3l-1.6 1.6z" fill="#ef3340"/></g>`;
+  return {
+  clip:s(42,`<rect x="2" y="3.5" width="18" height="19.5" rx="3" fill="#1f63d6"/><rect x="4.3" y="6" width="13.4" height="14.8" rx="1.5" fill="#dcebff"/><rect x="7" y="1.8" width="8" height="4" rx="1.5" fill="#8dbcf7"/><path d="M6.3 10.2l1.1 1.1 1.9-2.1M6.3 15l1.1 1.1L9.3 14M11.5 10.3h4M11.5 15h2" stroke="#1f63d6" stroke-width="1.3"/>${pen('translate(10.5 9.5) scale(.62)')}`),
+  more:s(24,'<path d="M12 5h.01M12 12h.01M12 19h.01" stroke="#fff" stroke-width="4"/>'),
+  tick:s(15,'<path d="M4 13l5 5L20 6" stroke="#fff" stroke-width="3.5"/>'),
+  date:s(20,cal('#33466f',dots('#33466f'))),
+  list:s(20,'<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01" stroke="#5b21b6" stroke-width="2.8"/>'),
+  clock:s(22,'<circle cx="12" cy="13.5" r="8" stroke="#0b57c4" stroke-width="2.4"/><path d="M12 9v4.5M9.5 2h5M12 2v3" stroke="#0b57c4" stroke-width="2.2"/>'),
+  cal:s(20,cal('#5b21b6',dots('#5b21b6'))),
+  hide:s(32,eye('<path d="M6 18.5L18 5.5" stroke="#0b57c4" stroke-width="4"/><path d="M6 18.5L18 5.5" stroke="#fff" stroke-width="1.7"/>')),
+  show:s(32,eye('')),
+  edit:s(32,pen()),
+  del:s(32,'<path d="M5 7.5h14l-1 13a2 2 0 0 1-2 1.8H8a2 2 0 0 1-2-1.8z" fill="#d3103f"/><rect x="3" y="4" width="18" height="3" rx="1.2" fill="#d3103f"/><path d="M9 4V2.3h6V4" stroke="#d3103f" stroke-width="1.8"/><path d="M9.3 11v7.5M12 11v7.5M14.7 11v7.5" stroke="#fff" stroke-width="1.5"/>'),
+  paper:s(32,'<path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#f1eaff" stroke="#5b21b6" stroke-width="2"/><path d="M15 2v5h5z" fill="#5b21b6" stroke="#5b21b6" stroke-width="1.5"/><path d="M8 11h7M8 14.5h8M8 18h5" stroke="#5b21b6" stroke-width="1.8"/>'),
+  key:s(32,'<path d="M13 11L4 20v2h3.5v-2.2h2.2v-2.3H12l3-3" fill="#0b8a43"/><circle cx="16" cy="8" r="6" fill="#0b8a43"/><circle cx="17.6" cy="6.4" r="1.8" fill="#d9fdea"/>'),
+  dead:s(32,cal('#0b63d1','<path d="M7.5 14.5l2 2 3.5-3.8" stroke="#0b63d1" stroke-width="2"/><circle cx="18.5" cy="18.5" r="4.7" fill="#e6f3ff" stroke="#0b63d1" stroke-width="1.7"/><path d="M18.5 16.3v2.4l1.5.8" stroke="#0b63d1" stroke-width="1.4"/>')),
+  sched:s(24,cal('#fff','<path d="M8.5 15l2.5 2.5 4.5-4.5" stroke="#fff" stroke-width="2"/>')),
+  grp:s(28,'<g fill="#e8f3ff"><circle cx="12" cy="8" r="3.4"/><path d="M6 19.5c0-4 2.6-6.3 6-6.3s6 2.3 6 6.3z"/><circle cx="4.8" cy="10" r="2.3"/><path d="M.5 18.5c0-3 1.7-5 4.3-5l1.2.2c-1 1.3-1.5 2.9-1.5 4.8z"/><circle cx="19.2" cy="10" r="2.3"/><path d="M23.5 18.5c0-3-1.7-5-4.3-5l-1.2.2c1 1.3 1.5 2.9 1.5 4.8z"/></g>'),
+  pause:s(34,'<circle cx="12" cy="12" r="12" fill="#f57c00"/><path d="M9 8v8M15 8v8" stroke="#fff" stroke-width="3"/>'),
+  lock:s(34,'<circle cx="12" cy="12" r="12" fill="#0a7a37"/><rect x="7" y="11" width="10" height="7" rx="1.5" fill="#fff"/><path d="M9 11V9a3 3 0 0 1 6 0v2" stroke="#fff" stroke-width="1.8"/>'),
+  bars:s(28,'<g fill="#dcfce7"><rect x="2" y="14" width="5" height="8" rx="1"/><rect x="9.5" y="8.5" width="5" height="13.5" rx="1"/><rect x="17" y="2" width="5" height="20" rx="1"/></g>'),
+  go:s(24,'<path d="M4 12h16M13 5l7 7-7 7" stroke="#fff" stroke-width="2.4"/>',' class="ar"')}})();
+const tcClose=()=>document.querySelectorAll('.tc-m.on').forEach(m=>{m.classList.remove('on');m.previousElementSibling.setAttribute('aria-expanded','false')});
+function tcMenu(b){const m=b.nextElementSibling,open=m.classList.contains('on');tcClose();if(!open){m.classList.add('on');b.setAttribute('aria-expanded','true')}}
+document.addEventListener('click',e=>{if(!e.target.closest('.tc-k'))tcClose()});
+function teacherCard(t){
+  const id=t.id,pub=pubNow(t),sch=!pub&&t.publishAt>0,dr=!pub&&!sch,nA=(t.assigned||[]).length,nI=(t.indiv||[]).length;
+  const tm=ms=>new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:true}).toUpperCase();
+  const dlDay=ms=>new Date(ms).getFullYear()===new Date().getFullYear()?dppDate(ms).replace(/ \d{4}$/,''):dppDate(ms);
+  // A date in brackets at the end of the test name is shown on its own line
+  let nm=t.dpp?(t.concept||'').trim()||t.title||'':t.title||'',dt='';
+  const m=t.dpp?null:nm.match(/^(.*\S)\s*\(\s*(\d{1,2}(?:\s+[A-Za-z]{3,9}\.?,?\s+|[\/.-]\d{1,2}[\/.-])\d{2,4})\s*\)\s*$/);
+  if(m){nm=m[1];dt=m[2]}
+  const stat=(ic,c,v,l)=>`<div><i class="o ${c}">${ic}</i><div>${v?`<b>${v}</b>`:''}<span>${l}</span></div></div>`;
+  const tile=(c,ic,l,fn)=>`<button class="tl ${c}" onclick="${fn}">${ic}<span>${l}</span></button>`;
+  const mi=(l,fn)=>`<button onclick="${fn}">${l}</button>`;
+  const edit=`editTest('${id}')`,paper=`openPaper('${id}')`,key=`paperPdf('${id}',true)`,res=`results('${id}')`,h2=t.dpp?' h':'';
+  const chips=(pub&&t.publishAt>0&&t.published!==true?'<span class="bdg md">⏰ Published by schedule</span>':'')+(sch?`<span class="bdg md">⏰ Opens ${dppDate(t.publishAt)}, ${tm(t.publishAt)}</span>`:'')+(nA?`<span class="bdg pz">👤 Assigned to ${nA}</span>`:'')+(nI?`<span class="bdg pz">👤 Individual ${nI}</span>`:'');
+  return `<div class="card tc"${dr?'':` style="cursor:pointer" onclick="${res}"`}>
+    <div class="tc-h"><svg class="sw" viewBox="0 0 360 74" preserveAspectRatio="none" aria-hidden="true"><path d="M60 58C190 58 170 10 260 0H300C220 14 230 58 130 62z" fill="#1d6fe8" opacity=".55"/><path d="M90 60C210 56 200 16 300 0H330C250 20 240 62 150 64z" fill="#3b8cff" opacity=".28"/></svg>${TI.clip}<div class="tc-n">${(dr?'':numTxt(t))||(t.dpp?'DPP':'Test')}</div><div class="tc-s${sch?' sch':dr?' dr':''}">${pub?TI.tick+'Published':sch?'Scheduled':'Draft'}</div><button class="tc-k" aria-label="More options" aria-expanded="false" onclick="event.stopPropagation();tcMenu(this)">${TI.more}</button><div class="tc-m" onclick="event.stopPropagation();tcClose()">${mi('Edit',edit)}${mi('Question Paper',paper)}${mi('Answer Key',key)}${dr?'':mi('Result',res)}</div></div>
+    <div class="tc-b"><h2 class="tc-t">${esc(nm)}</h2>${dt?`<div class="tc-d">${TI.date}${esc(dt)}</div>`:''}${chips?`<div class="tc-c">${chips}</div>`:''}
+    <div class="tc-i">${stat(TI.list,'',t.questions.length,'Questions')}${t.dpp?(t.dday?stat(TI.cal,'b',dppDate(t.dday),'Date'):''):stat(TI.clock,'b',durMin(t)+' min','Duration')+(t.deadline?stat(TI.cal,'',dlDay(t.deadline),'Due '+tm(t.deadline)):stat(TI.cal,'','','No Deadline'))}</div>
+    <div class="tc-g" onclick="event.stopPropagation()">${tile('sky',pub?TI.hide:TI.show,pub?'Unpublish':'Publish',`togglePub('${id}',${!pub})`)}${tile('yel',TI.edit,'Edit',edit)}${tile('red',TI.del,'Delete',`confirmDel('${id}')`)}${tile('pur'+h2,TI.paper,'Question Paper',paper)}${tile('grn'+h2,TI.key,'Answer Key',key)}${t.dpp?'':tile('blu',TI.dead,'Deadline',`editDl('${id}')`)}
+    <button class="tw p" onclick="schedOpen('${id}')">${TI.sched}<span>${t.publishAt>0?'Change Schedule':'Schedule Publish'}</span></button><button class="tw b" onclick="assignOpen('${id}')">${TI.grp}<span>${sch?'Give Early Access':'Assign to Students'}${nA?' ('+nA+')':''}</span></button>
+    ${t.dpp?'':`<button class="ta" role="switch" aria-checked="${!!t.autoSub}" onclick="toggleAuto('${id}')">${t.autoSub?TI.lock:TI.pause}<span class="l">Auto-submit if student leaves</span><span class="sw" aria-hidden="true">${t.autoSub?'ON':'OFF'}</span></button>`}
+    ${dr?'<button class="tr dr">Draft</button>':`<button class="tr" onclick="${res}">${TI.bars}<span>Result</span>${TI.go}</button>`}</div></div></div>`;
+}
 function home(){normMine();wmOn=false;liveStop();
   draft=null;
   rootNext=isTeacher?(sec===null?'root':'sec'):(mySecs().length<2||!stuOpen?'root':'sec');
@@ -751,16 +856,7 @@ function home(){normMine();wmOn=false;liveStop();
   const ts=sortT(indOn?tests.filter(t=>isInd(t)):tests.filter(t=>(t.section||'Other')===sec&&(isTeacher||!isInd(t)||regAsg(t))&&(!isSub(sec)||(t.subject||'Science')===subj)&&(isTeacher||!excl(t))&&(!dppOn()||(dppMode==='dpp')===!!t.dpp)&&(isTeacher||(t.dpp?myAcc.dpp!==false:myAcc.tests!==false))&&(!(isTeacher&&isVidSec(sec))||(stab==='dpp')===!!t.dpp)));
   if(!ts.length)o+=indOn&&!isTeacher?'<div class="card mut">No individual tests yet.</div>':`<div class="card mut">No tests in ${isSub(sec)?esc(subj)+' ':'this section '}yet.</div>`;
   ts.forEach(t=>{
-    const done=mine[t.id],pub=pubNow(t)||isInd(t),a=att[t.id],all=mineAll[t.id]||[],rt=canRetake(t.id);
-    const fd=ms=>new Date(ms).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true}).replace(/\b(am|pm)\b/,m=>m.toUpperCase());
-    const info=`<div>No. of Questions : ${String(t.questions.length).padStart(2,'0')}</div>`+(t.dpp?(t.dday?`<div>Date : ${dppDate(t.dday)}</div>`:''):`<div>Duration : ${durMin(t)} min</div>`),dl=t.dpp?'':`<div class="mut" style="margin-top:0">Deadline : ${t.deadline?fd(t.deadline):'none'}</div>`;
-    if(isTeacher){
-      const dr=!pub&&!(t.publishAt>0),tn=dr?'':numTxt(t);
-      o+=`<div class="card" style="${dr?'':'cursor:pointer;'}position:relative"${dr?'':` onclick="results('${t.id}')"`}>${tn?`<span style="position:absolute;top:6px;right:12px;font-size:11px;font-weight:700;color:var(--ac);letter-spacing:.3px">${tn}</span>`:''}<div class="row sp" style="flex-wrap:nowrap"><div style="min-width:0"><div class="row" style="gap:10px;flex-wrap:nowrap;align-items:flex-start"><b style="color:var(--ac);white-space:nowrap;padding-top:2px">Topic:</b><h2 style="margin:0">${t.dpp?'📘 '+esc((t.concept||'').trim()||t.title):esc(t.title)}</h2></div><div class="mut" style="margin-top:6px">${info}</div></div></div>${dl}<div style="margin-top:${dr?0:6}px">${pub?'<span style="color:var(--ok)">● '+(t.publishAt>0&&t.published!==true?'Live (scheduled)':'Published')+'</span>':t.publishAt>0?'<span style="color:var(--ac)">⏰ Scheduled: '+fd(t.publishAt)+'</span>':''}${(t.assigned||[]).length?' <span class="bdg pz">👤 Assigned to '+t.assigned.length+'</span>':''}${(t.indiv||[]).length?' <span class="bdg pz">👤 Individual '+t.indiv.length+'</span>':''}</div>
-      <div class="g3" style="margin-top:12px" onclick="event.stopPropagation()"><button class="bl" onclick="togglePub('${t.id}',${!pub})">${pub?'Unpublish':'Publish'}</button><button class="bl" onclick="editTest('${t.id}')">✏️ Edit</button><button class="bl" onclick="confirmDel('${t.id}')">Delete</button><button class="bl" onclick="openPaper('${t.id}')">Question Paper</button><button class="bl" onclick="paperPdf('${t.id}',true)">Answer Key</button>${t.dpp?'':`<button class="bl" onclick="editDl('${t.id}')">Deadline</button>`}<button class="bl" style="grid-column:1/-1" onclick="schedOpen('${t.id}')">⏰ ${t.publishAt>0?'Change schedule':'Schedule publish'}</button><button class="bl" style="grid-column:1/-1" onclick="assignOpen('${t.id}')">${(!pub&&t.publishAt>0)?'👤 Give early access':'👤 Assign to students'}${(t.assigned||[]).length?' ('+t.assigned.length+')':''}</button>${t.dpp?'':'<button class="bl" style="grid-column:1/-1" onclick="toggleAuto(\''+t.id+'\')">'+(t.autoSub?'🔒 Auto-submit if student leaves: ON (tap to turn OFF)':'⏸ Auto-submit if student leaves: OFF (tap to turn ON)')+'</button>'}${dr?'<button class="bl" style="grid-column:1/-1;cursor:default">Draft</button>':'<button class="bl" style="grid-column:1/-1" onclick="results(\''+t.id+'\')">📊 Result</button>'}</div></div>`;
-      return;
-    }
-    o+=t.dpp?dppCard(t):stuTC(t);
+    o+=isTeacher?teacherCard(t):t.dpp?dppCard(t):stuTC(t);
   });
   h(o+lob());
 }
@@ -2534,7 +2630,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(!timer&&!draft){const y=window.scrollY;home();window.scrollTo(0,y)}
 });
 // App version: always visible on every screen (login, home, tests, results)
-(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 17-Dec-A';
+(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-A';
 v.style.cssText='position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.7;color:#fff;text-shadow:0 1px 2px #000;z-index:9998;pointer-events:none';
 document.body.appendChild(v)})();
 init();
