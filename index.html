@@ -2143,6 +2143,7 @@ async function paperPdf(id,key){
   const cn=R[t.section]||'',sub=isSub(t.section)?(t.subject||'Science'):'Physics';
   const X=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;');
   const pp=document.getElementById('pp');
+  toast(key?'Preparing answer key PDF…':'Preparing question paper PDF…');
   try{await Promise.all([document.fonts.load('700 38px LB'),document.fonts.load('12px LB')])}catch(e){}
   const qHtml=(q,i)=>{
     let o=`<div class="pp-q"><div class="pp-n">Q${i}.</div><div>${fmt(q.q)}</div>${imgQ(q)}<div class="pp-o">`;
@@ -2225,9 +2226,10 @@ async function openPaper(id){
   document.getElementById('pvwQs').innerHTML=t.questions.map((q,i)=>`<div class="pvw-q"><div class="pvw-qt"><b>Q${i+1}.</b> ${fmt(q.q)}</div><button onclick="downloadQ('${id}',${i})">⬇ Image of Q${i+1}</button></div>`).join('');
 }
 function closePaper(){
-  const ov=document.getElementById('pvw');if(ov)ov.remove();
+  // #pp sits inside the preview while it is open: move it back to the page first, or it is removed together with the preview
   const pp=document.getElementById('pp');
   if(pp){pp.className='';pp.innerHTML='';pp.style.zoom='';document.body.appendChild(pp)}
+  const ov=document.getElementById('pvw');if(ov)ov.remove();
 }
 function downloadPaperPdf(id){closePaper();paperPdf(id,false)}
 async function qImageSave(q,n,title){
@@ -2648,7 +2650,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(!timer&&!draft){const y=window.scrollY;home();window.scrollTo(0,y)}
 });
 // App version: always visible on every screen (login, home, tests, results)
-(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-C';
+(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-D';
 v.style.cssText='position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.7;color:#fff;text-shadow:0 1px 2px #000;z-index:9998;pointer-events:none';
 document.body.appendChild(v)})();
 init();
