@@ -705,11 +705,11 @@ const lt=ms=>{const d=new Date(ms-new Date(ms).getTimezoneOffset()*60000);return
 function schedOpen(id){
   const t=tests.find(x=>x.id===id);if(!t)return;
   const at=t.publishAt>0?t.publishAt:Math.ceil((Date.now()+36e5)/36e5)*36e5,dl=t.publishAt>0&&t.deadline>at?t.deadline:at+2*36e5;
-  h(`<button class="sec" onclick="home()">← Back</button><h1 style="margin-top:12px">Schedule publish</h1><p class="mut">${esc(t.title)}</p><div class="card"><label class="mut" for="sdt">Publish on (date and time)</label><input type="datetime-local" id="sdt" value="${lt(at)}" onchange="schedShift()"><label class="mut" for="sdl">Deadline (date and time)</label><input type="datetime-local" id="sdl" value="${lt(dl)}"><p class="mut" style="margin:8px 0 0">Students can see the test before the publish time, but it stays locked. A countdown appears in the last 2 minutes, and the test opens at the publish time. Students must start before the deadline; the normal test timer still applies.</p></div><div class="row"><button onclick="schedSave('${id}')">Save schedule</button>${t.publishAt>0?`<button class="sec" onclick="schedClear('${id}')">Remove schedule</button>`:''}<button class="sec" onclick="home()">Cancel</button></div>`);
+  h(`<button class="sec" onclick="home()">← Back</button><h1 style="margin-top:12px">Schedule publish</h1><p class="mut">${esc(t.title)}</p><div class="card"><label class="mut" for="sdt">Publish on (date and time)</label><input type="datetime-local" id="sdt" value="${lt(at)}" onchange="schedShift('sdt','sdl')"><label class="mut" for="sdl">Deadline (date and time)</label><input type="datetime-local" id="sdl" value="${lt(dl)}"><p class="mut" style="margin:8px 0 0">Students can see the test before the publish time, but it stays locked. A countdown appears in the last 2 minutes, and the test opens at the publish time. Students must start before the deadline; the normal test timer still applies.</p></div><div class="row"><button onclick="schedSave('${id}')">Save schedule</button>${t.publishAt>0?`<button class="sec" onclick="schedClear('${id}')">Remove schedule</button>`:''}<button class="sec" onclick="home()">Cancel</button></div>`);
 }
-// Publish time moved past the deadline: suggest a deadline 2 hours later
-function schedShift(){
-  const a=document.getElementById('sdt').value,d=document.getElementById('sdl');
+// Start time moved past the deadline: suggest a deadline 2 hours later
+function schedShift(from,to){
+  const a=document.getElementById(from).value,d=document.getElementById(to);
   if(a&&(!d.value||d.value<=a))d.value=lt(new Date(a).getTime()+2*36e5);
 }
 async function schedSave(id){
@@ -2562,8 +2562,8 @@ function notTaken(u,form){
   let b='';
   if(t.dpp)b='';   // a DPP has no deadline, the student can take it any time
   else if(form){
-    const at=rs&&rs.from>Date.now()?rs.from:Math.ceil((Date.now()+36e5)/36e5)*36e5,hrs=rs?Math.round((rs.until-rs.from)/36e5):2;
-    b=`<div style="margin-top:12px"><label class="mut">New date and time</label><input type="datetime-local" id="rsd" value="${lt(at)}"><label class="mut">Student can start the test for</label><select id="rsh">${[1,2,3,24].map(n=>`<option value="${n}" ${n===hrs?'selected':''}>${n} hour${n>1?'s':''}</option>`).join('')}</select><p class="mut" style="margin:8px 0">Only ${esc(x.name)} gets this new time. Nothing changes for other students.</p><div class="row"><button onclick="reschSave('${u}')">Save</button><button class="sec" onclick="notTaken('${u}')">Cancel</button></div></div>`;
+    const on=rs&&rs.until>Date.now(),at=on?rs.from:Math.ceil((Date.now()+36e5)/36e5)*36e5,dl=on?rs.until:at+2*36e5;
+    b=`<div style="margin-top:12px"><label class="mut" for="rsd">New date and time</label><input type="datetime-local" id="rsd" value="${lt(at)}" onchange="schedShift('rsd','rsl')"><label class="mut" for="rsl">Deadline (date and time)</label><input type="datetime-local" id="rsl" value="${lt(dl)}"><p class="mut" style="margin:8px 0">Only ${esc(x.name)} gets this new time and must start before the deadline. Nothing changes for other students.</p><div class="row"><button onclick="reschSave('${u}')">Save</button><button class="sec" onclick="notTaken('${u}')">Cancel</button></div></div>`;
   }else b=(rs?`<p style="margin:10px 0 0">🗓 <b>${rs.until<Date.now()?'Rescheduled time is over':'Rescheduled'}</b><br>${when(rs.from)} to ${when(rs.until)}</p>`:'')+`<div class="row" style="margin-top:12px"><button onclick="notTaken('${u}',true)">🗓 ${rs?'Change time':'Reschedule test'}</button>${rs?`<button class="sec" onclick="reschClear('${u}')">Remove</button>`:''}</div>`;
   e.innerHTML=`<div class="card" style="border-color:#d64545"><b>${esc(x.name)}</b><div class="mut">${esc(x.mobile||'')}</div><p style="margin:6px 0 0;color:#d64545">Has not attempted this test yet.</p>${b}</div>`;
   e.scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -2575,9 +2575,13 @@ async function reschSet(u,v){
   return true;
 }
 async function reschSave(u){
-  const v=document.getElementById('rsd').value,hr=+document.getElementById('rsh').value||2,ms=v?new Date(v).getTime():0;
-  if(!ms||ms<Date.now()-6e5)return alert('Please choose a time in the future.');
-  if(await reschSet(u,{from:ms,until:ms+hr*36e5})){toast('Test rescheduled');notTaken(u)}
+  const v=document.getElementById('rsd').value,w=document.getElementById('rsl').value,ms=v?new Date(v).getTime():0,dl=w?new Date(w).getTime():0;
+  const t=tests.find(z=>z.id===rcache.t.id)||rcache.t,rs=(t.resch||{})[u],open=rs&&rs.until>Date.now()&&v===lt(rs.from);   // slot already set: only its deadline changes
+  if(!ms||(!open&&ms<Date.now()-6e5))return alert('Please choose a time in the future.');
+  if(!dl)return alert('Please choose the deadline date and time.');
+  if(dl<=ms)return alert('The deadline must be after the new date and time.');
+  if(dl<=Date.now())return alert('Please choose a deadline in the future.');
+  if(await reschSet(u,{from:ms,until:dl})){toast('Test rescheduled');notTaken(u)}
 }
 async function reschClear(u){
   if(!confirm('Remove the new time for this student?'))return;
@@ -2725,7 +2729,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(!timer&&!draft){const y=window.scrollY;home();window.scrollTo(0,y)}
 });
 // App version: always visible on every screen (login, home, tests, results)
-(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-H';
+(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-I';
 v.style.cssText='position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.7;color:#fff;text-shadow:0 1px 2px #000;z-index:9998;pointer-events:none';
 document.body.appendChild(v)})();
 init();
