@@ -563,19 +563,24 @@ function logout(){auth.signOut()}
 const SECS=['Class IX','Class X','Physics XI','Physics XII'];
 const SICON={'Class IX':'🔭','Class X':'💡','Physics XI':'🎯','Physics XII':'🏆','Other':'📘'};
 const sic=x=>`<span class="sic">${SICON[x]||'📘'}</span>`;
-const BASE=location.href.split('#')[0];
+const BASE=location.href.split(/[?#]/)[0];
 function openHash(){
   if(opened||!loaded)return false;
   const id=location.hash.slice(1),t=tests.find(x=>x.id===id);
   if(!t)return false;
   opened=true;sec=t.section||'Other';
   if(mine[id]&&!canRetake(id))return false;
+  if(locked(t)){toast('This test has not started yet');return false}
   if(over(t)&&!att[id]&&!canRetake(id)){timeOver();return true}
   start(id);return true;
 }
-function share(id){
+// Share a test or DPP: the phone's own share sheet (WhatsApp etc.), or a page with the link where that is not available
+async function share(id){
   const t=tests.find(x=>x.id===id);if(!t)return;
-  h(`<h1>Share test</h1><div class="card"><h2>${esc(t.title)}</h2><p class="mut">Send this link to your students. It opens this test directly. Students will be asked to sign in with their mobile number.</p><input type="text" id="lk" value="${BASE}#${id}" readonly onclick="this.select()"><br><br><div class="row"><button onclick="copyLink()">Copy link</button><button class="sec" onclick="home()">Back</button></div><p class="mut" id="cm"></p></div>`);
+  const url=BASE+'#'+id,when=ms=>dppDate(ms)+', '+new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:true}).toUpperCase();
+  const text=['📚 The Wave Academy',(numTxt(t)?numTxt(t)+': ':'')+((t.dpp&&(t.concept||'').trim())||t.title||''),(t.section||'')+(isSub(t.section)?' · '+(t.subject||'Science'):''),t.questions.length+' questions'+(t.dpp?'':' · '+durMin(t)+' min'),!pubNow(t)&&t.publishAt>0?'Starts: '+when(t.publishAt):'',!t.dpp&&t.deadline?'Deadline: '+when(t.deadline):''].filter(Boolean).join('\n');
+  if(navigator.share){try{await navigator.share({title:t.title||'Test',text:text+'\n\n'+url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  h(`<h1>Share ${t.dpp?'DPP':'test'}</h1><div class="card"><h2>${esc(t.title)}</h2><p class="mut">Send this link to your students. It opens this ${t.dpp?'DPP':'test'} directly after they sign in.</p><input type="text" id="lk" value="${esc(url)}" readonly onclick="this.select()"><br><br><div class="row"><button onclick="copyLink()">Copy link</button><button class="sec" onclick="window.open('https://wa.me/?text='+encodeURIComponent(this.dataset.t),'_blank')" data-t="${esc(text+'\n\n'+url)}">WhatsApp</button><button class="sec" onclick="home()">Back</button></div><p class="mut" id="cm"></p></div>`);
 }
 function copyLink(){
   const i=document.getElementById('lk'),m=document.getElementById('cm');i.select();
@@ -832,7 +837,7 @@ function teacherCard(t){
   const paper=`openPaper('${id}')`,key=`paperPdf('${id}',true)`,res=`results('${id}')`;
   const chips=(pub&&t.publishAt>0&&t.published!==true?'<span class="bdg md">⏰ Published by schedule</span>':'')+(sch?`<span class="bdg md">⏰ Opens ${dppDate(t.publishAt)}, ${tm(t.publishAt)}</span>`:'')+(nA?`<span class="bdg pz">👤 Assigned to ${nA}</span>`:'')+(nI?`<span class="bdg pz">👤 Individual ${nI}</span>`:'');
   return `<div class="card tc">
-    <div class="tc-h"><svg class="sw" viewBox="0 0 360 74" preserveAspectRatio="none" aria-hidden="true"><path d="M60 58C190 58 170 10 260 0H300C220 14 230 58 130 62z" fill="#1d6fe8" opacity=".55"/><path d="M90 60C210 56 200 16 300 0H330C250 20 240 62 150 64z" fill="#3b8cff" opacity=".28"/></svg>${TI.clip}<div class="tc-n">${(dr?'':numTxt(t))||(t.dpp?'DPP':'Test')}</div><div class="tc-s${sch?' sch':dr?' dr':''}">${pub?TI.tick+'Published':sch?'Scheduled':'Draft'}</div><button class="tc-k" aria-label="More options" aria-expanded="false" onclick="tcMenu(this)">${TI.more}</button><div class="tc-m">${mi('Question Paper',paper)}${mi('Answer Key',key)}</div></div>
+    <div class="tc-h"><svg class="sw" viewBox="0 0 360 74" preserveAspectRatio="none" aria-hidden="true"><path d="M60 58C190 58 170 10 260 0H300C220 14 230 58 130 62z" fill="#1d6fe8" opacity=".55"/><path d="M90 60C210 56 200 16 300 0H330C250 20 240 62 150 64z" fill="#3b8cff" opacity=".28"/></svg>${TI.clip}<div class="tc-n">${(dr?'':numTxt(t))||(t.dpp?'DPP':'Test')}</div><div class="tc-s${sch?' sch':dr?' dr':''}">${pub?TI.tick+'Published':sch?'Scheduled':'Draft'}</div><button class="tc-k" aria-label="More options" aria-expanded="false" onclick="tcMenu(this)">${TI.more}</button><div class="tc-m">${mi('Question Paper',paper)}${mi('Answer Key',key)}${dr?'':mi('Share',`share('${id}')`)}</div></div>
     <div class="tc-b"><h2 class="tc-t">${esc(nm)}</h2>${dt?`<div class="tc-d">${TI.date}${esc(dt)}</div>`:''}${chips?`<div class="tc-c">${chips}</div>`:''}
     <div class="tc-i">${stat(TI.list,'',t.questions.length,'Questions')}${t.dpp?(t.dday?stat(TI.cal,'b',dppDate(t.dday),'Date'):''):stat(TI.clock,'b',durMin(t)+' min','Duration')+(t.deadline?stat(TI.cal,'',dlDay(t.deadline),'Due '+tm(t.deadline)):stat(TI.cal,'','','No Deadline'))}</div>
     <div class="tc-g">${tile('sky',pub?TI.hide:TI.show,pub?'Unpublish':'Publish',`togglePub('${id}',${!pub})`)}${tile('yel',TI.edit,'Edit',`editTest('${id}')`)}${tile('red',TI.del,'Delete',`confirmDel('${id}')`)}
@@ -2661,7 +2666,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(!timer&&!draft){const y=window.scrollY;home();window.scrollTo(0,y)}
 });
 // App version: always visible on every screen (login, home, tests, results)
-(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-G';
+(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-H';
 v.style.cssText='position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.7;color:#fff;text-shadow:0 1px 2px #000;z-index:9998;pointer-events:none';
 document.body.appendChild(v)})();
 init();
