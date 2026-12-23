@@ -574,13 +574,69 @@ function openHash(){
   if(over(t)&&!att[id]&&!canRetake(id)){timeOver();return true}
   start(id);return true;
 }
-// Share a test or DPP: the phone's own share sheet (WhatsApp etc.), or a page with the link where that is not available
+// Share a test or DPP: a square image with the details, and the link as its caption
+const shWhen=ms=>dppDate(ms)+', '+new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:true}).toUpperCase();
+function shareCanvas(t,logo){
+  const S=1080,P=70,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),F=(w,n)=>x.font=w+' '+n+'px LB,Georgia,serif';
+  const {nm,dt}=nameDate(t),kind=t.dpp?'DPP':'TEST',soon=!pubNow(t)&&t.publishAt>0;
+  const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
+  const fit=(s,w,max,n)=>{while(F(w,n),x.measureText(s).width>max&&n>20)n-=2;return n};
+  // background with two soft waves
+  let g=x.createLinearGradient(0,0,S,S);g.addColorStop(0,'#04194a');g.addColorStop(.55,'#0a3796');g.addColorStop(1,'#04194a');x.fillStyle=g;x.fillRect(0,0,S,S);
+  [['rgba(59,140,255,.28)',0],['rgba(29,111,232,.40)',70]].forEach(([k,d])=>{x.fillStyle=k;x.beginPath();x.moveTo(300-d,0);x.bezierCurveTo(620,130+d,760,-40+d,S,150+d);x.lineTo(S,0);x.closePath();x.fill()});
+  // header
+  x.textBaseline='middle';x.save();x.beginPath();x.arc(P+65,121,65,0,7);x.clip();x.drawImage(logo,P,56,130,130);x.restore();
+  x.fillStyle='#fff';fit('The Wave Academy',700,S-2*P-160,64);x.fillText('The Wave Academy',P+160,104);
+  x.fillStyle='#bcd6ff';F(400,30);x.fillText('By Parmod Sir',P+162,158);
+  // white card
+  rr(P-20,230,S-2*P+40,650,44);x.fillStyle='#fff';x.fill();
+  const lab=numTxt(t)||kind;F(700,38);const lw=x.measureText(lab).width+56;
+  rr(P+20,270,lw,68,34);g=x.createLinearGradient(P,0,P+lw,0);g.addColorStop(0,'#8443d6');g.addColorStop(1,'#4f2a9c');x.fillStyle=g;x.fill();
+  x.fillStyle='#fff';x.fillText(lab,P+48,306);
+  const cls=(t.section||'')+(isSub(t.section)?' · '+(t.subject||'Science'):'');
+  x.fillStyle='#0b57c4';fit(cls,700,S-2*P-lw-80,38);x.textAlign='right';x.fillText(cls,S-P-20,306);x.textAlign='left';
+  // name: as large as fits in three lines, the third is shortened if it is still too long
+  const W=S-2*P-40,wrap=n=>{F(700,n);const L=[];let l='';nm.split(/\s+/).forEach(w=>{const q=l?l+' '+w:w;if(l&&x.measureText(q).width>W){L.push(l);l=w}else l=q});L.push(l);return L};
+  let n=68,L=wrap(n);while(n>40&&(L.length>(n>54?2:3)||L.some(l=>x.measureText(l).width>W))){n-=2;L=wrap(n)}
+  if(L.length>3){L=L.slice(0,3);L[2]+='…'}
+  L=L.map(l=>{while(l.length>2&&x.measureText(l).width>W)l=l.replace(/.…?$/u,'')+'…';return l});
+  const day=t.dpp?(t.dday?dppDate(t.dday):''):dt,H=L.length*n*1.2+(day?56:0);let y=468-H/2+n*.6;
+  x.fillStyle='#0c1330';F(700,n);L.forEach(l=>{x.fillText(l,P+20,y);y+=n*1.2});
+  if(day){x.fillStyle='#4b5670';F(400,36);x.fillText(day,P+20,y+2)}
+  // details
+  const box=(X,Y,w,bg,k,v,l)=>{rr(X,Y,w,120,24);x.fillStyle=bg;x.fill();x.fillStyle=k;fit(v,700,w-50,44);x.fillText(v,X+26,Y+46);x.fillStyle='#4b5670';F(400,28);x.fillText(l,X+26,Y+90)};
+  const hw=(W-24)/2,q=t.questions.length;
+  box(P+20,590,hw,'#ece3ff','#4c1d95',q+' Question'+(q===1?'':'s'),'To solve');
+  box(P+44+hw,590,hw,'#dcecff','#0b4aa8',t.dpp?'No time limit':durMin(t)+' min',t.dpp?'Practice at your pace':'Duration');
+  const D=[];if(soon)D.push(['Starts',shWhen(t.publishAt),'#d9fbe8','#0a6b35']);if(!t.dpp&&t.deadline)D.push(['Deadline',shWhen(t.deadline),'#ffe3ea','#b00d38']);
+  if(!D.length)D.push([t.dpp?'Daily Practice Problems':'No deadline','Open now','#d9fbe8','#0a6b35']);
+  const bw=(W-24*(D.length-1))/D.length;D.forEach((d,i)=>box(P+20+i*(bw+24),730,bw,d[2],d[3],d[1],d[0]));
+  // call to action
+  rr(P-20,920,S-2*P+40,104,52);g=x.createLinearGradient(P,0,S-P,0);g.addColorStop(0,'#17a34a');g.addColorStop(1,'#067a33');x.fillStyle=g;x.fill();
+  x.fillStyle='#fff';x.textAlign='center';F(700,40);x.fillText('Tap the link below to '+(soon?'open':'start')+' the '+(t.dpp?'DPP':'test'),S/2,974);
+  return c;
+}
+let shD=null;
 async function share(id){
   const t=tests.find(x=>x.id===id);if(!t)return;
-  const url=BASE+'#'+id,when=ms=>dppDate(ms)+', '+new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:true}).toUpperCase();
-  const text=['📚 The Wave Academy',(numTxt(t)?numTxt(t)+': ':'')+((t.dpp&&(t.concept||'').trim())||t.title||''),(t.section||'')+(isSub(t.section)?' · '+(t.subject||'Science'):''),t.questions.length+' questions'+(t.dpp?'':' · '+durMin(t)+' min'),!pubNow(t)&&t.publishAt>0?'Starts: '+when(t.publishAt):'',!t.dpp&&t.deadline?'Deadline: '+when(t.deadline):''].filter(Boolean).join('\n');
-  if(navigator.share){try{await navigator.share({title:t.title||'Test',text:text+'\n\n'+url});return}catch(e){if(e&&e.name==='AbortError')return}}
-  h(`<h1>Share ${t.dpp?'DPP':'test'}</h1><div class="card"><h2>${esc(t.title)}</h2><p class="mut">Send this link to your students. It opens this ${t.dpp?'DPP':'test'} directly after they sign in.</p><input type="text" id="lk" value="${esc(url)}" readonly onclick="this.select()"><br><br><div class="row"><button onclick="copyLink()">Copy link</button><button class="sec" onclick="window.open('https://wa.me/?text='+encodeURIComponent(this.dataset.t),'_blank')" data-t="${esc(text+'\n\n'+url)}">WhatsApp</button><button class="sec" onclick="home()">Back</button></div><p class="mut" id="cm"></p></div>`);
+  try{
+    const im=new Image();im.src=SLOGO;
+    await Promise.all([im.decode(),document.fonts.load('700 38px LB'),document.fonts.load('30px LB')]);
+    const c=shareCanvas(t,im),blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92));
+    const url=BASE+'#'+id,lab=numTxt(t),name=(lab||(t.dpp?'DPP':'Test'));
+    shD={id,url,src:c.toDataURL('image/jpeg',.92),file:new File([blob],name+'.jpg',{type:'image/jpeg'}),text:'*'+(lab?lab+': ':'')+nameDate(t).nm+'*\n👇 Tap to open the '+(t.dpp?'DPP':'test')+'\n'+url};
+  }catch(e){return alert('Could not make the image: '+(e.message||e))}
+  if(!await shareSend())sharePage();
+}
+// Returns false when the phone cannot share the image directly
+async function shareSend(){
+  const d={files:[shD.file],text:shD.text};
+  if(!(navigator.canShare&&navigator.canShare(d)))return false;
+  try{await navigator.share(d);return true}catch(e){return !!e&&e.name==='AbortError'}
+}
+function sharePage(){
+  const can=navigator.canShare&&navigator.canShare({files:[shD.file],text:shD.text});
+  h(`<button class="sec" onclick="home()">← Back</button><h1 style="margin-top:12px">Share</h1><div class="card"><img src="${shD.src}" alt="Image with the details" style="display:block;width:100%;border-radius:12px"><input type="text" id="lk" value="${esc(shD.url)}" readonly onclick="this.select()" style="margin:12px 0"><div class="row">${can?'<button onclick="shareSend()">Share image + link</button>':`<a href="${shD.src}" download="${esc(shD.file.name)}"><button>Download image</button></a><button onclick="window.open('https://wa.me/?text='+encodeURIComponent(shD.text),'_blank')">WhatsApp link</button>`}<button class="sec" onclick="copyLink()">Copy link</button></div><p class="mut" id="cm"></p></div>`);
 }
 function copyLink(){
   const i=document.getElementById('lk'),m=document.getElementById('cm');i.select();
@@ -823,14 +879,17 @@ const TI=(()=>{const s=(w,b,x='')=>`<svg width="${w}" height="${w}" viewBox="0 0
 const tcClose=()=>document.querySelectorAll('.tc-m.on').forEach(m=>{m.classList.remove('on');m.previousElementSibling.setAttribute('aria-expanded','false')});
 function tcMenu(b){const m=b.nextElementSibling,open=m.classList.contains('on');tcClose();if(!open){m.classList.add('on');b.setAttribute('aria-expanded','true')}}
 document.addEventListener('click',e=>{if(!e.target.closest('.tc-k'))tcClose()});
+// Name to show for a test or DPP. A date in brackets at the end of a test name is returned separately
+function nameDate(t){
+  const nm=t.dpp?(t.concept||'').trim()||t.title||'':t.title||'';
+  const m=t.dpp?null:nm.match(/^(.*\S)\s*\(\s*(\d{1,2}(?:\s+[A-Za-z]{3,9}\.?,?\s+|[\/.-]\d{1,2}[\/.-])\d{2,4})\s*\)\s*$/);
+  return m?{nm:m[1],dt:m[2]}:{nm,dt:''};
+}
 function teacherCard(t){
   const id=t.id,pub=pubNow(t),sch=!pub&&t.publishAt>0,dr=!pub&&!sch,nA=(t.assigned||[]).length,nI=(t.indiv||[]).length;
   const tm=ms=>new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:true}).toUpperCase();
   const dlDay=ms=>new Date(ms).getFullYear()===new Date().getFullYear()?dppDate(ms).replace(/ \d{4}$/,''):dppDate(ms);
-  // A date in brackets at the end of the test name is shown on its own line
-  let nm=t.dpp?(t.concept||'').trim()||t.title||'':t.title||'',dt='';
-  const m=t.dpp?null:nm.match(/^(.*\S)\s*\(\s*(\d{1,2}(?:\s+[A-Za-z]{3,9}\.?,?\s+|[\/.-]\d{1,2}[\/.-])\d{2,4})\s*\)\s*$/);
-  if(m){nm=m[1];dt=m[2]}
+  const {nm,dt}=nameDate(t);
   const stat=(ic,c,v,l)=>`<div><i class="o ${c}">${ic}</i><div>${v?`<b>${v}</b>`:''}<span>${l}</span></div></div>`;
   const tile=(c,ic,l,fn)=>`<button class="tl ${c}" onclick="${fn}">${ic}<span>${l}</span></button>`;
   const mi=(l,fn)=>`<button onclick="${fn}">${l}</button>`;
