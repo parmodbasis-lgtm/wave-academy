@@ -166,7 +166,6 @@ input[type=text],input[type=number],input[type=password],input[type=tel],input[t
 [style*="margin-top:60px;color:#fff"]{color:var(--mut)!important}
 .tav{border:2px solid var(--bd)!important;box-shadow:none!important}
 [style*="margin-top:60px;color:#fff"] h1,[style*="margin-top:60px;color:#fff"] .wt{color:var(--ac)!important}
-[style*="position:fixed;right:8px;bottom:4px"]{color:var(--mut)!important;text-shadow:none!important}
 img[style*="border-radius:50%"][width="96"],img[style*="border-radius:50%"][width="50"],img[style*="border-radius:50%"][width="62"]{transform:scale(.86)!important;background:#fff}
 /* Students as round photos */
 .av{display:flex;align-items:center;justify-content:center;flex:none;width:60px;height:60px;border-radius:50%;object-fit:cover;color:#fff;font-size:26px;font-weight:700;line-height:1}
@@ -181,6 +180,9 @@ img[style*="border-radius:50%"][width="96"],img[style*="border-radius:50%"][widt
 .sgr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .sgr .card.opt{margin:0;padding:10px;gap:9px;min-width:0}
 .sgr .card.opt:last-child:nth-child(odd){grid-column:1/-1}
+/* Home screen only slightly taller than the phone: tighter gaps, so it fits and does not slide up and down */
+main.tight{padding-top:4px;padding-bottom:8px}.tight .p3d,.tight .idl{margin-top:6px!important;margin-bottom:0!important}.tight>.sgr{margin:8px 0;gap:8px}.tight>.sgr .card.opt{padding-top:7px;padding-bottom:7px}
+.rfv{display:block;margin-top:2px;font-size:10px;font-weight:400;line-height:1.2;opacity:.85}
 .sgr .sic{margin:0}.sgr h2{margin:0;min-width:0;font-size:16px;white-space:nowrap}@media(max-width:350px){.sgr .card.opt{padding:8px;gap:7px}.sgr .sic{width:32px;height:32px;font-size:17px}.sgr h2{font-size:15px}}
 /* Teacher's test card */
 #app .tc{position:relative;padding:0!important;overflow:hidden;border-radius:20px!important;border:1px solid #d5deee!important;box-shadow:0 4px 14px rgba(13,42,102,.14)!important;color:#0c1330!important}
@@ -252,7 +254,9 @@ function wmApply(){let w=document.getElementById('wm');const on=false;
 ['copy','cut','contextmenu','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(!isTeacher&&uid&&!/^(INPUT|TEXTAREA)$/.test((e.target||{}).tagName||''))e.preventDefault()}));
 const barHtml=()=>`<div style="position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:8px 6px;margin:0 -4px 8px;background:rgba(40,12,0,.8);border-bottom:1px solid rgba(255,226,122,.35)"><img src="${SLOGO}" alt="" width="38" height="38" style="border-radius:50%;background:#fff;flex:none"><b style="font-family:Georgia,serif;color:#ffe27a;font-size:17px;white-space:nowrap">The Wave Academy</b></div>`;
 const fitHdr=()=>document.querySelectorAll('.hdrt').forEach(e=>{let f=30;e.style.fontSize=f+'px';while(e.scrollWidth>e.clientWidth&&f>14){f-=1;e.style.fontSize=f+'px'}});
-const h=(html)=>{$app.innerHTML=('')+html;window.scrollTo(0,0);fitWT();fitHdr();viewKind=rootNext||'sub';rootNext=null;try{wmApply()}catch(e){}try{const f=document.getElementById('rfb');if(f)f.remove()}catch(e){}if(uid)hideLg()};
+const VER='23-Dec-K',REFRESH=`Refresh<span class="rfv">Version ${VER}</span>`;
+const fitRoot=()=>{const m=$app.classList,e=document.scrollingElement;m.remove('tight');const over=e.scrollHeight-e.clientHeight;if(uid&&viewKind==='root'&&over>0&&over<=50)m.add('tight')};
+const h=(html)=>{$app.innerHTML=('')+html;window.scrollTo(0,0);fitWT();fitHdr();viewKind=rootNext||'sub';rootNext=null;fitRoot();try{wmApply()}catch(e){}try{const f=document.getElementById('rfb');if(f)f.remove()}catch(e){}if(uid)hideLg()};
 let lastBack=0;
 try{history.pushState({wa:1},'')}catch(e){}
 // Tab switch inside a class (Derivations / Formulae): remember the screen we came from, so back returns to it
@@ -276,7 +280,7 @@ window.addEventListener('popstate',e=>{
   if(n-lastBack<2500){lastBack=0;try{history.back()}catch(e){}return}
   lastBack=n;keep();toast('Press back again to exit');
 });
-window.addEventListener('resize',fitWT);try{document.fonts&&document.fonts.ready.then(fitWT)}catch(e){}
+window.addEventListener('resize',()=>{fitWT();fitRoot()});try{document.fonts&&document.fonts.ready.then(()=>{fitWT();fitRoot()})}catch(e){}
 
 const LOGO='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MDAgNTAwIiA+PGRlZnM+PHBhdGggaWQ9InQiIGQ9Ik02MCAyNTBBMTkwIDE5MCAwIDAgMSA0NDAgMjUwIi8+PHBhdGggaWQ9ImIiIGQ9Ik02Ni41IDIwMUExOTAgMTkwIDAgMSAwIDQzMy41IDIwMSIvPjwvZGVmcz48Y2lyY2xlIGN4PSIyNTAiIGN5PSIyNTAiIHI9IjI0NiIgZmlsbD0iIzBhNWFhNiIvPjxjaXJjbGUgY3g9IjI1MCIgY3k9IjI1MCIgcj0iMTQwIiBmaWxsPSIjZmZmIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGU0ZjYzIiBzdHJva2Utd2lkdGg9IjYiPjxlbGxpcHNlIGN4PSIyNTAiIGN5PSIyNDgiIHJ4PSIzMyIgcnk9Ijg4Ii8+PGVsbGlwc2UgY3g9IjI1MCIgY3k9IjI0OCIgcng9IjgwIiByeT0iMzMiIHRyYW5zZm9ybT0icm90YXRlKDI1IDI1MCAyNDgpIi8+PGVsbGlwc2UgY3g9IjI1MCIgY3k9IjI0OCIgcng9IjgwIiByeT0iMzMiIHRyYW5zZm9ybT0icm90YXRlKC0yNSAyNTAgMjQ4KSIvPjwvZz48Y2lyY2xlIGN4PSIyNTAiIGN5PSIyNDgiIHI9IjM2IiBmaWxsPSIjNmRiZmQwIi8+PHBhdGggZD0iTTI1MCAyMjZsNi41IDE1LjUgMTYuNSAxLjMtMTIuNyAxMC44IDQgMTYuMy0xNC4zLTktMTQuMyA5IDQtMTYuMy0xMi43LTEwLjggMTYuNS0xLjN6IiBmaWxsPSIjMmE2ZmE4Ii8+PGNpcmNsZSBjeD0iMTk0LjEiIGN5PSIyMDMuOCIgcj0iOSIgZmlsbD0iIzZkYmZkMCIvPjxjaXJjbGUgY3g9IjMyMC45IiBjeT0iMjMxLjUiIHI9IjkiIGZpbGw9IiM2ZGJmZDAiLz48Y2lyY2xlIGN4PSIyMzMuNyIgY3k9IjMyNC41IiByPSI5IiBmaWxsPSIjNmRiZmQwIi8+PHRleHQgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1zaXplPSI1MiIgZmlsbD0iI2ZmZiIgbGV0dGVyLXNwYWNpbmc9IjEiPjx0ZXh0UGF0aCBocmVmPSIjdCIgc3RhcnRPZmZzZXQ9IjUwJSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+VEhFIFdBVkUgQUNBREVNWTwvdGV4dFBhdGg+PC90ZXh0Pjx0ZXh0IGZvbnQtZmFtaWx5PSJBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZvbnQtc2l6ZT0iMzQiIGZpbGw9IiNmZmYiIGxldHRlci1zcGFjaW5nPSIxIj48dGV4dFBhdGggaHJlZj0iI2IiIHN0YXJ0T2Zmc2V0PSI1MCUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkxFQVJOIDx0c3BhbiBmaWxsPSIjZjVhNjIzIj7imIU8L3RzcGFuPiBFVk9MVkUgPHRzcGFuIGZpbGw9IiNmNWE2MjMiPuKYhTwvdHNwYW4+IEVYQ0VMPC90ZXh0UGF0aD48L3RleHQ+PC9zdmc+';
 const firebaseConfig={apiKey:"AIzaSyCuk4misvZGmZ-Mj15HjdIPGh3sH0BaZj0",authDomain:"wave-academy-968b9.firebaseapp.com",projectId:"wave-academy-968b9",appId:"1:451251967052:web:d0c29fcb6b3f4cc17290e9"};
@@ -678,7 +682,7 @@ setInterval(()=>{lockTick();teacherTick()},1000);document.addEventListener('visi
 const excl=t=>regAsg(t)&&!(pubNow(t)&&mySecs().includes(t.section));
 const over=t=>{const d=dueAt(t);return !!d&&Date.now()>d};
 function timeOver(){h('<div class="card" style="text-align:center"><div class="big" style="color:var(--bad)">Time Over!!!</div><p class="mut">This test is no longer available.</p></div><button onclick="home()">Back</button>')}
-const lob=()=>`<div style="margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="bg" onclick="logout()" style="width:100%;height:52px;margin:0;padding:0;font-size:16px">Logout</button><button id="srf" onclick="hardRefresh()" style="width:100%;height:52px;margin:0;padding:0;font-size:16px;background:linear-gradient(145deg,#2f7cf6,#1748b8);color:#fff;border:1px solid #0d3a9a;border-radius:14px;font-weight:700;box-shadow:0 4px 12px rgba(23,72,184,.45)">⟳ Refresh</button></div>`;
+const lob=()=>`<div style="margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="bg" onclick="logout()" style="width:100%;height:52px;margin:0;padding:0;font-size:16px">Logout</button><button id="srf" onclick="hardRefresh()" style="width:100%;height:52px;margin:0;padding:0;font-size:16px;background:linear-gradient(145deg,#2f7cf6,#1748b8);color:#fff;border:1px solid #0d3a9a;border-radius:14px;font-weight:700;box-shadow:0 4px 12px rgba(23,72,184,.45)">⟳ ${REFRESH}</button></div>`;
 const subTabs=()=>isSub(sec)?`<div class="tabg" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">${[['Science','💡 Science'],['Maths','📐 Maths']].map(a=>`<button class="gold ${subj===a[0]?'on':''}" style="padding:12px 2px;font-size:18.4px" onclick="subj='${a[0]}';home()">${a[1]}</button>`).join('')}</div>`:'';
 let rawTests=[],schedT=null,lastSig='',numBusy=false;
 const numTxt=t=>t.num>0?(t.dpp?'DPP_':'Test_')+String(t.num).padStart(2,'0'):'';
@@ -922,7 +926,7 @@ function home(){normMine();wmOn=false;liveStop();
   if(sec===null){
     let o=hd+banner();
     o+=`<div class="sgr">${SECS.concat(tests.some(t=>!t.section)?['Other']:[]).map(s=>`<div class="card opt" onclick="flipOpen('${s}')">${sic(s)}<h2>${s}</h2></div>`).join('')}</div>`;
-    return h(o+`<button class="gold" style="width:100%;padding:13px;margin-top:6px" onclick="indAdm=true;indList=null;home()">👤 Individual classes</button><button class="gold" style="width:100%;padding:13px;margin-top:8px" onclick="pdAdm=true;pdList=null;home()">🕒 Pending approvals</button><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px"><button class="bg" onclick="allStudents()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px">All students</button><button class="bg" onclick="logout()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px">Logout</button><button onclick="hardRefresh()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px;background:linear-gradient(145deg,#2f7cf6,#1748b8);color:#fff;border:1px solid #0d3a9a;border-radius:14px;font-weight:700;box-shadow:0 4px 12px rgba(23,72,184,.45)">Refresh</button></div>`);
+    return h(o+`<button class="gold" style="width:100%;padding:13px;margin-top:6px" onclick="indAdm=true;indList=null;home()">👤 Individual classes</button><button class="gold" style="width:100%;padding:13px;margin-top:8px" onclick="pdAdm=true;pdList=null;home()">🕒 Pending approvals</button><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px"><button class="bg" onclick="allStudents()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px">All students</button><button class="bg" onclick="logout()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px">Logout</button><button onclick="hardRefresh()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px;background:linear-gradient(145deg,#2f7cf6,#1748b8);color:#fff;border:1px solid #0d3a9a;border-radius:14px;font-weight:700;box-shadow:0 4px 12px rgba(23,72,184,.45)">${REFRESH}</button></div>`);
   }
   const tb=(k,l)=>`<button class="gold ${stab===k?'on':''}" style="padding:12px 2px;min-width:0;white-space:nowrap;font-size:${isVidSec(sec)&&isTeacher?11:14}px" onclick="setTab('${k}')">${l}</button>`;
   let o=isTeacher?`<div class="row" style="margin:12px 0 10px;flex-wrap:nowrap;align-items:center;gap:12px"><img src="${LOGO}" alt="" width="62" height="62" style="border-radius:50%;flex:none;box-shadow:0 3px 8px rgba(0,0,0,.5)"><h2 style="margin:0;min-width:0;flex:1;font-size:min(28.8px,6vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sec)}</h2><button onclick="stab=stab==='stu'?'tests':'stu';home()" aria-label="Students" style="flex:none;width:51px;height:51px;border-radius:50%;padding:0;margin:0 0 0 auto;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#7f9fff,#2f54c9 55%,#0d1f5c);border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45)"><svg width="29" height="29" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="#ffffff"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6z" fill="#ffffff"/><circle cx="17" cy="9" r="2.8" fill="#ffffff"/><path d="M16 14.2c3.2 0 5.5 1.9 5.5 5.3h-4.2" fill="#ffffff"/></svg></button><button onclick="sec=null;home()" aria-label="Home" style="flex:none;width:51px;height:51px;border-radius:50%;padding:0;margin:0 0 0 12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#7f9fff,#2f54c9 55%,#0d1f5c);border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45)"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" fill="#ffffff"/></svg></button></div>`:(dppOn()&&dppMode?hd:hd+banner());
@@ -2738,10 +2742,6 @@ document.addEventListener('visibilitychange',async()=>{
   try{await refreshMine()}catch(e){}
   if(!timer&&!draft){const y=window.scrollY;home();window.scrollTo(0,y)}
 });
-// App version: always visible on every screen (login, home, tests, results)
-(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-J';
-v.style.cssText='position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.7;color:#fff;text-shadow:0 1px 2px #000;z-index:9998;pointer-events:none';
-document.body.appendChild(v)})();
 init();
 </script>
 <script>
