@@ -168,6 +168,15 @@ input[type=text],input[type=number],input[type=password],input[type=tel],input[t
 [style*="margin-top:60px;color:#fff"] h1,[style*="margin-top:60px;color:#fff"] .wt{color:var(--ac)!important}
 [style*="position:fixed;right:8px;bottom:4px"]{color:var(--mut)!important;text-shadow:none!important}
 img[style*="border-radius:50%"][width="96"],img[style*="border-radius:50%"][width="50"],img[style*="border-radius:50%"][width="62"]{transform:scale(.86)!important;background:#fff}
+/* Students as round photos */
+.av{display:flex;align-items:center;justify-content:center;flex:none;width:60px;height:60px;border-radius:50%;object-fit:cover;color:#fff;font-size:26px;font-weight:700;line-height:1}
+.avg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 6px;padding:16px 8px!important}
+#app .avb{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:0!important;background:none!important;color:var(--tx)!important;font-size:13px;line-height:1.25}
+#app .avb:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
+.avb.off{opacity:.5}.avw{position:relative}.avn{max-width:100%;overflow-wrap:anywhere}.avb small{margin-top:-4px;font-size:11px;font-weight:400;color:var(--mut)}
+.avk{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:2px solid #fff;color:#fff;font-size:11px;font-style:normal;font-weight:700;line-height:1}.avk.p{background:#15803d}.avk.s{background:#b45309}
+.avw .avk{position:absolute;bottom:-3px}.avw .p{right:-4px}.avw .s{left:-4px}
+.avh{display:flex;align-items:center;gap:14px;margin:14px 0}.avh .av{width:84px;height:84px;font-size:36px}
 /* Teacher home: classes as small tabs */
 .sgr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .sgr .card.opt{margin:0;padding:10px;gap:9px;min-width:0}
@@ -853,7 +862,6 @@ function home(){normMine();wmOn=false;liveStop();
   o+=indOn&&!isTeacher?`<button class="sec" style="margin-bottom:8px" onclick="indOn=false;home()">← Back</button><h2 style="margin:6px 0 4px">👤 Individual Class</h2><p class="mut" style="margin:0 0 8px">Tests and DPPs your teacher set for you privately.</p>`:(dppOn()?'<button class="sec" style="margin-bottom:8px" onclick="dppMode=null;indOn=false;home()">← Back</button>':'')+subTabs();
   if(isTeacher&&isVidSec(sec))o+=stab==='dpp'?`<button class="gold" style="width:100%;padding:13px" onclick="builder(true)">+ Create new DPP</button>`:`<button class="gold" style="width:100%;padding:13px" onclick="builder()">+ Create new test</button>`;
   else if(isTeacher)o+=`<button class="gold" style="width:100%;padding:13px" onclick="builder()">+ Create new test</button>`+(/XI|XII/.test(sec||'')?`<button class="gold" style="width:100%;padding:13px;margin-top:8px" onclick="builder(true)">+ Create new DPP</button>`:'');
-  if(isTeacher)o+=`<button class="sec" style="width:100%;margin-top:8px" onclick="cleanHistory()">🧹 Delete old reattempt history</button>`;
   const ts=sortT(indOn?tests.filter(t=>isInd(t)):tests.filter(t=>(t.section||'Other')===sec&&(isTeacher||!isInd(t)||regAsg(t))&&(!isSub(sec)||(t.subject||'Science')===subj)&&(isTeacher||!excl(t))&&(!dppOn()||(dppMode==='dpp')===!!t.dpp)&&(isTeacher||(t.dpp?myAcc.dpp!==false:myAcc.tests!==false))&&(!(isTeacher&&isVidSec(sec))||(stab==='dpp')===!!t.dpp)));
   if(!ts.length)o+=indOn&&!isTeacher?'<div class="card mut">No individual tests yet.</div>':`<div class="card mut">No tests in ${isSub(sec)?esc(subj)+' ':'this section '}yet.</div>`;
   ts.forEach(t=>{
@@ -1364,20 +1372,36 @@ async function saveAcc(id){
 const accCard=(id,a)=>{a=a||{};return `<div class="card"><h2 style="margin-top:0">Premium video lectures</h2><label class="mut">Payment</label><select id="acp"><option value="0" ${a.paid?'':'selected'}>Unpaid</option><option value="1" ${a.paid?'selected':''}>Paid</option></select><label class="mut">Premium video access</label><select id="acv"><option value="0" ${a.premium?'':'selected'}>Access Denied</option><option value="1" ${a.premium?'selected':''}>Access Granted</option></select><div class="row" style="margin-top:8px"><button onclick="saveAcc('${id}')">Save</button></div><p id="acm" style="margin:6px 0 0"></p></div>`};
 
 const uniqDocs=(a,b)=>{const m=new Map();a.docs.concat(b.docs).forEach(d=>m.set(d.id,d));return {docs:[...m.values()]}};
+// Round photo of a student, or the first letter of the name on a colour that stays the same for that student
+const AVC=['#1d4ed8','#6d28d9','#be185d','#b45309','#15803d','#0f766e','#b91c1c','#4338ca'];
+const isPhoto=v=>typeof v==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v);
+const avatar=(id,s)=>isPhoto(s.photo)?`<img class="av" src="${s.photo}" alt="">`:`<span class="av" style="background:${AVC[[...id].reduce((n,c)=>n+c.charCodeAt(0),0)%AVC.length]}" aria-hidden="true">${esc(([...(s.name||'').trim()][0]||'?').toUpperCase())}</span>`;
 async function sectionStudents(o){
   h(o+'<p class="mut">Loading…</p>');
   try{
-    const vs=isVidSec(sec),[u0,u2,r,ac]=await Promise.all([db.collection('users').where('sec','==',sec).get(),db.collection('users').where('extra','array-contains',sec).get(),db.collection('results').get(),vs?db.collection('access').get():Promise.resolve({docs:[]})]),u=uniqDocs(u0,u2);
+    const vs=isVidSec(sec),[u0,u2,ac]=await Promise.all([db.collection('users').where('sec','==',sec).get(),db.collection('users').where('extra','array-contains',sec).get(),vs?db.collection('access').get():Promise.resolve({docs:[]})]),u=uniqDocs(u0,u2);
     const acc={};ac.docs.forEach(d=>acc[d.id]=d.data());
-    const ids=tests.filter(t=>t.section===sec&&pubNow(t)).map(t=>t.id),by={};
-    const lat={};r.docs.forEach(d=>{const x=d.data();if(!ids.includes(x.testId))return;const k=x.uid+'|'+x.testId;if(!lat[k]||(x.at||0)>(lat[k].at||0))lat[k]=x});Object.values(lat).forEach(x=>(by[x.uid]=by[x.uid]||[]).push(nr(x)));
     const rows=u.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
-    let s=`<p class="mut">${rows.length} student${rows.length===1?'':'s'} in ${esc(sec)} · tap a name for the progress report</p><div class="card scroll"><table><tr><th>Name</th><th>Email</th><th>Taken</th><th>Avg</th>${vs?'<th>Paid</th><th>Premium</th>':''}</tr>`;
-    rows.forEach(x=>{const a=by[x.id]||[],avg=a.length?Math.round(a.reduce((q,z)=>q+z.score/z.total*100,0)/a.length)+'%':'–';
-      s+=`<tr onclick="stuDetail('${x.id}')" style="cursor:pointer"><td><b>${esc(x.name)}</b>${x.sec!==sec?' <span class="mut">(extra)</span>':''}${x.active===false?' <span style="color:var(--bad)">(left)</span>':''} ›</td><td>${esc(x.email)}</td><td>${a.length}/${ids.length}</td><td>${avg}</td>${vs?`<td>${(acc[x.id]||{}).paid?'✅ Paid':'Unpaid'}</td><td>${(acc[x.id]||{}).premium?'✅ Granted':'Denied'}</td>`:''}</tr>`});
-    if(!rows.length)s+='<tr><td colspan="6" class="mut">No students have joined this class yet.</td></tr>';
-    h(o+s+'</table></div>');
+    let s=`<p class="mut">${rows.length} student${rows.length===1?'':'s'} in ${esc(sec)} · tap a photo for the progress report</p>`;
+    if(vs&&rows.length)s+='<p class="mut" style="margin:0 0 4px"><span class="avk p">₹</span> Paid &nbsp; <span class="avk s">★</span> Premium</p>';
+    s+=rows.length?`<div class="card avg">${rows.map(x=>{const a=acc[x.id]||{},left=x.active===false;return `<button class="avb${left?' off':''}" onclick="stuDetail('${x.id}')"><span class="avw">${avatar(x.id,x)}${a.paid?'<i class="avk p" title="Paid">₹</i>':''}${a.premium?'<i class="avk s" title="Premium">★</i>':''}</span><span class="avn">${esc(x.name)}</span>${left?'<small>(left)</small>':x.sec!==sec?'<small>(extra)</small>':''}</button>`}).join('')}</div>`:'<div class="card mut">No students have joined this class yet.</div>';
+    h(o+s);
   }catch(e){h(o+'<div class="card">Could not load students: '+esc(e.message||e)+'. Make sure you published the new Firebase rules.</div>')}
+}
+// Teacher sets a student's photo: cropped to a small square and saved on the student's record
+function photoPick(id){
+  const f=document.createElement('input');f.type='file';f.accept='image/*';
+  f.onchange=async()=>{
+    if(!f.files[0])return;let d;
+    try{d=await squarePic(f.files[0],200)}catch(e){return alert('Could not read that photo. Please try a JPG or PNG.')}
+    photoSave(id,d);
+  };
+  f.click();
+}
+function squarePic(file,n){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const m=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n,n);x.drawImage(im,(im.width-m)/2,(im.height-m)/4,m,m,0,0,n,n);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('image'))};im.src=u})}
+async function photoSave(id,d){
+  if(!d&&!confirm('Remove this photo?'))return;
+  try{await db.collection('users').doc(id).update({photo:d||''});toast(d?'Photo saved':'Photo removed');stuDetail(id)}catch(e){alert('Could not save: '+(e.message||e))}
 }
 async function stuDetail(id){
   h('<p class="mut">Loading…</p>');
@@ -1387,7 +1411,7 @@ async function stuDetail(id){
     try{(await db.collection('retakes').where('uid','==',id).get()).docs.forEach(d=>{rta[d.data().testId]=d.data().allowed||1})}catch(e){}
     const secsOf=[s.sec].concat(Array.isArray(s.extra)?s.extra:[]),ts=tests.filter(t=>secsOf.includes(t.section)&&pubNow(t)),tk=ts.filter(t=>res[t.id]);
     const avg=tk.length?Math.round(tk.reduce((q,t)=>q+res[t.id].score/res[t.id].total*100,0)/tk.length):0;
-    let o=`<button class="sec" onclick="home()">← Back</button><h1 style="margin-top:12px">${esc(s.name)}</h1><p class="mut">${esc(s.email)} · ${esc(s.sec)}</p><div class="row" style="gap:10px;flex-wrap:nowrap">${box(tk.length+'/'+ts.length,'Tests taken')}${box(avg+'%','Average')}</div><div class="card"><label class="mut">Move to class</label><select onchange="moveStu('${id}',this.value)">${Object.keys(CLS).map(c=>`<option ${CLS[c]===s.sec?'selected':''}>${c}</option>`).join('')}</select></div><div class="card"><label class="mut">Student name</label><input type="text" id="sn" value="${esc(s.name||'')}" placeholder="Full name"><button class="sec" style="margin-top:8px" onclick="saveName('${id}')">Save name</button></div>${accessCard(id,s)}${statCard(id,s)}${extraCard(id,s)}${isVidSec(s.sec)?accCard(id,ad&&ad.exists?ad.data():{}):''}<div class="card"><label class="mut">Password</label><button class="sec" onclick="sendReset('${esc(s.email)}')">Send password reset email</button><p id="rsm" class="mut" style="margin:6px 0 0"></p></div>`;
+    let o=`<button class="sec" onclick="home()">← Back</button><div class="avh">${avatar(id,s)}<div style="min-width:0"><h1 style="margin:0">${esc(s.name)}</h1><p class="mut" style="margin:2px 0 8px;overflow-wrap:anywhere">${esc(s.email)} · ${esc(s.sec)}</p><div class="row"><button class="sec" onclick="photoPick('${id}')">📷 ${isPhoto(s.photo)?'Change photo':'Add photo'}</button>${isPhoto(s.photo)?`<button class="sec" onclick="photoSave('${id}','')">Remove</button>`:''}</div></div></div><div class="row" style="gap:10px;flex-wrap:nowrap">${box(tk.length+'/'+ts.length,'Tests taken')}${box(avg+'%','Average')}</div><div class="card"><label class="mut">Move to class</label><select onchange="moveStu('${id}',this.value)">${Object.keys(CLS).map(c=>`<option ${CLS[c]===s.sec?'selected':''}>${c}</option>`).join('')}</select></div><div class="card"><label class="mut">Student name</label><input type="text" id="sn" value="${esc(s.name||'')}" placeholder="Full name"><button class="sec" style="margin-top:8px" onclick="saveName('${id}')">Save name</button></div>${accessCard(id,s)}${statCard(id,s)}${extraCard(id,s)}${isVidSec(s.sec)?accCard(id,ad&&ad.exists?ad.data():{}):''}<div class="card"><label class="mut">Password</label><button class="sec" onclick="sendReset('${esc(s.email)}')">Send password reset email</button><p id="rsm" class="mut" style="margin:6px 0 0"></p></div>`;
     ts.forEach(t=>{const x=res[t.id],L=alls[t.id]||[],pend=x&&(rta[t.id]||1)>genOf(x);o+=`<div class="card"><div class="row sp"><b>${esc(t.title)}${L.length>1?' · Attempt '+L.length:''}</b><span>${x?x.score+'/'+x.total:'<span style="color:var(--bad)">Not attempted</span>'}</span></div>${x?`<div class="mut">${new Date(x.at).toLocaleString()}</div>${L.length>1?`<div class="mut">${L.map((r,i)=>'Attempt '+(i+1)+': '+r.score+'/'+r.total).join(' · ')}</div>`:''}${bar(Math.round(x.score/x.total*100))}${timeChips(t,x)}<div style="margin-top:8px">${pend?`<span style="color:var(--ac)">🔁 Reassigned – waiting</span> <button class="sec" onclick="reassignSt('${t.id}','${id}',${genOf(x)},false)">Cancel</button>`:`<button class="sec" onclick="reassignSt('${t.id}','${id}',${genOf(x)},true)">🔁 Reassign test</button>`}</div>`:''}</div>`});
     h(o);
   }catch(e){h('<div class="card">Could not load: '+esc(e.message||e)+'</div><button onclick="home()">Back</button>')}
@@ -2507,34 +2531,6 @@ function analysis(u,k){
   });
   h(o+`<button onclick="drawResults()">Back to students</button>`);
 }
-// Teacher one-time cleanup: keep only the latest result per student per test, delete older attempts
-async function keepLatestOnly(col,baseId,g){
-  const latest=g.reduce((p,c)=>((c.x.at||0)>=(p.x.at||0)?c:p));
-  if(g.length===1&&latest.id===baseId)return 0;
-  const data={...latest.x,gen:genOf(latest.x)};delete data.attempt;
-  await db.collection(col).doc(baseId).set(data);
-  let n=0;for(const e of g)if(e.id!==baseId){await db.collection(col).doc(e.id).delete();n++}
-  return n;
-}
-async function cleanHistory(){
-  if(!isTeacher)return;
-  if(!confirm('Delete old reattempt history?\n\nFor every student and every test, only the latest result will be kept. The older results will be deleted permanently and cannot be recovered.'))return;
-  toast('Cleaning history… please wait');
-  try{
-    let removed=0;
-    const top=await db.collection('results').get(),groups={};
-    top.docs.forEach(d=>{const x=d.data();const k=x.uid+'|'+x.testId;(groups[k]=groups[k]||[]).push({id:d.id,x})});
-    for(const k of Object.keys(groups)){const [u,tid]=k.split('|');removed+=await keepLatestOnly('results',tid+'_'+u,groups[k])}
-    const users=await db.collection('users').get();
-    for(const u of users.docs){
-      const sub=await db.collection('users/'+u.id+'/results').get(),bt={};
-      sub.docs.forEach(d=>{const x=d.data();(bt[x.testId]=bt[x.testId]||[]).push({id:d.id,x})});
-      for(const tid of Object.keys(bt))removed+=await keepLatestOnly('users/'+u.id+'/results',tid,bt[tid]);
-    }
-    toast('Done. Removed '+removed+' old result(s).');
-    home();
-  }catch(e){alert('Could not clean history: '+(e.message||e)+'. Make sure you published the latest Firebase rules.')}
-}
 async function setAllowed(tid,u,n){await db.collection('retakes').doc(tid+'_'+u).set({testId:tid,uid:u,allowed:n,at:Date.now()})}
 async function reassign(u){
   const x=rcache.rows.find(r=>r.uid===u);if(!x||!x.res)return;
@@ -2655,7 +2651,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(!timer&&!draft){const y=window.scrollY;home();window.scrollTo(0,y)}
 });
 // App version: always visible on every screen (login, home, tests, results)
-(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-E';
+(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-F';
 v.style.cssText='position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.7;color:#fff;text-shadow:0 1px 2px #000;z-index:9998;pointer-events:none';
 document.body.appendChild(v)})();
 init();
