@@ -42,7 +42,7 @@ textarea{resize:vertical}.qimg{max-width:100%;border-radius:8px;display:block;ma
 .sic{display:inline-flex;width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;background:linear-gradient(135deg,#2f8fd8,#0a5aa6 55%,#063a6e);border:2px solid #ffffff;font-size:20px;margin-right:10px;box-shadow:0 2px 6px rgba(0,30,60,.5);flex:none}
 .bdg{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;vertical-align:middle;white-space:nowrap}
 .bdg.n{background:#1d4ed8}.bdg.ok{background:#15803d}.bdg.md{background:#b88a00}.bdg.lo{background:#c62828}.bdg.pz{background:#6d28d9}
-.stc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-weight:700}.stc span.pl{padding:3px 10px;border-radius:999px;background:var(--ac2);color:#312e81;font-size:13px}
+.stc{display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:42px;font-weight:700;font-size:min(16px,4.4vw);color:#312e81}.stc+.stc{margin-top:6px;padding-top:6px;border-top:1px solid var(--bd)}.stc .when{flex:none;padding:3px 10px;border-radius:10px;background:var(--ac2);font-size:13px;line-height:1.35;text-align:center}
 .stp{background:#dde3f7;border-radius:6px;height:9px;margin-top:8px;overflow:hidden}.stp div{height:9px;background:linear-gradient(90deg,#f5c518,#12805c)}
 
 button.gold.on:not(.del):not(.nv):not(.pill):not(.mkb){position:relative;outline:none;transform:translateY(-2px) scale(1.03);box-shadow:0 0 0 2px #fff,0 0 20px 5px rgba(255,214,90,.95)}
@@ -273,7 +273,7 @@ function wmApply(){let w=document.getElementById('wm');const on=false;
 ['copy','cut','contextmenu','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(!isTeacher&&uid&&!/^(INPUT|TEXTAREA)$/.test((e.target||{}).tagName||''))e.preventDefault()}));
 const barHtml=()=>`<div style="position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:8px 6px;margin:0 -4px 8px;background:rgba(40,12,0,.8);border-bottom:1px solid rgba(255,226,122,.35)"><img src="${SLOGO}" alt="" width="38" height="38" style="border-radius:50%;background:#fff;flex:none"><b style="font-family:Georgia,serif;color:#ffe27a;font-size:17px;white-space:nowrap">The Wave Academy</b></div>`;
 const fitHdr=()=>document.querySelectorAll('.hdrt').forEach(e=>{let f=30;e.style.fontSize=f+'px';while(e.scrollWidth>e.clientWidth&&f>14){f-=1;e.style.fontSize=f+'px'}});
-const VER='23-Dec-L',REFRESH=`Refresh<span class="rfv">Version ${VER}</span>`;
+const VER='23-Dec-M',REFRESH=`Refresh<span class="rfv">Version ${VER}</span>`;
 const fitRoot=()=>{const m=$app.classList,e=document.scrollingElement;m.remove('tight');const over=e.scrollHeight-e.clientHeight;if(uid&&viewKind==='root'&&over>0&&over<=50)m.add('tight')};
 const h=(html)=>{$app.innerHTML=('')+html;window.scrollTo(0,0);fitWT();fitHdr();viewKind=rootNext||'sub';rootNext=null;fitRoot();try{wmApply()}catch(e){}try{const f=document.getElementById('rfb');if(f)f.remove()}catch(e){}if(uid)hideLg()};
 let lastBack=0;
@@ -828,8 +828,13 @@ const noteBox=()=>{if(isTeacher)return '';const dis=disSet();return tests.filter
 const asgBox=()=>{const L=isTeacher?[]:tests.filter(excl);return L.length?`<h2 style="margin:14px 0 0">⭐ Assigned to you</h2><p class="mut" style="margin:2px 0 0">Your teacher gave you these tests.</p>`+L.map(stuTC).join(''):''};
 function stuCard(sc){
   if(isTeacher)return '';
-  const n=tests.filter(t=>(!sc||(t.section||'Other')===sc)&&(pubNow(t)||locked(t)||isAsg(t))&&!(mine[t.id]&&!canRetake(t.id))&&!(over(t)&&!att[t.id])).length;
-  return `<div class="card"><div class="stc"><span class="pl" style="font-size:15px;padding:6px 14px">📘 Upcoming Tests : ${n}</span></div></div>`;
+  const L=tests.filter(t=>!sc||(t.section||'Other')===sc),dpp=L.filter(t=>t.dpp&&(!isInd(t)||regAsg(t))&&!excl(t));
+  const nd=dpp.filter(dppPend).length,up=L.filter(t=>!t.dpp&&(pubNow(t)||locked(t)||isAsg(t))&&!(mine[t.id]&&!canRetake(t.id))&&!(over(t)&&!att[t.id])),nt=up.length;
+  // date shown beside the count: when the next test opens, or else the nearest deadline of a test that is already open
+  const min=a=>a.length?Math.min(...a):0,next=min(up.filter(locked).map(opensAt)),due=min(up.map(dueAt).filter(Boolean)),day=ms=>shWhen(ms).replace(' '+new Date().getFullYear(),'');
+  const when=!nt?'':next?day(next):due?'Till '+day(due):'Open now';
+  const row=(l,d)=>`<div class="stc"><span>${l}</span>${d?`<span class="when">${d.replace(', ','<br>')}</span>`:''}</div>`;
+  return `<div class="card">${myAcc.dpp!==false&&dppMode!=='weekly'&&(dpp.length||hasNeg({section:sc}))?row('📘 Pending DPP : '+nd):''}${myAcc.tests!==false?row('📝 Upcoming Tests : '+nt,when):''}</div>`;
 }
 
 function indCard(){return `<div class="card opt" style="display:block" onclick="indOn=true;stuOpen=true;dppMode=null;home()"><div class="row sp"><div><h2 style="margin:0">👤 Individual Class</h2><p class="mut" style="margin:2px 0 0">Your private one-to-one tests &amp; DPPs</p></div><span class="mut">›</span></div></div>`}
