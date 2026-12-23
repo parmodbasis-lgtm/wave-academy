@@ -643,13 +643,23 @@ function applyVis(){
 const lt=ms=>{const d=new Date(ms-new Date(ms).getTimezoneOffset()*60000);return d.toISOString().slice(0,16)};
 function schedOpen(id){
   const t=tests.find(x=>x.id===id);if(!t)return;
-  const at=t.publishAt>0?t.publishAt:Math.ceil((Date.now()+36e5)/36e5)*36e5,hrs=t.schedHrs||2;
-  h(`<button class="sec" onclick="home()">← Back</button><h1 style="margin-top:12px">Schedule publish</h1><p class="mut">${esc(t.title)}</p><div class="card"><label class="mut">Publish on (date and time)</label><input type="datetime-local" id="sdt" value="${lt(at)}"><label class="mut">Students can start the test for</label><select id="shr">${[1,2,3].map(n=>`<option value="${n}" ${n===hrs?'selected':''}>${n} hour${n>1?'s':''}</option>`).join('')}</select><p class="mut" style="margin:8px 0 0">Students can see the test before the chosen time, but it stays locked. A countdown appears in the last 2 minutes, and the test opens at the chosen time. The deadline is set automatically to the chosen window after that. Students must start within the window; the normal test timer still applies.</p></div><div class="row"><button onclick="schedSave('${id}')">Save schedule</button>${t.publishAt>0?`<button class="sec" onclick="schedClear('${id}')">Remove schedule</button>`:''}<button class="sec" onclick="home()">Cancel</button></div>`);
+  const at=t.publishAt>0?t.publishAt:Math.ceil((Date.now()+36e5)/36e5)*36e5,dl=t.publishAt>0&&t.deadline>at?t.deadline:at+2*36e5;
+  h(`<button class="sec" onclick="home()">← Back</button><h1 style="margin-top:12px">Schedule publish</h1><p class="mut">${esc(t.title)}</p><div class="card"><label class="mut" for="sdt">Publish on (date and time)</label><input type="datetime-local" id="sdt" value="${lt(at)}" onchange="schedShift()"><label class="mut" for="sdl">Deadline (date and time)</label><input type="datetime-local" id="sdl" value="${lt(dl)}"><p class="mut" style="margin:8px 0 0">Students can see the test before the publish time, but it stays locked. A countdown appears in the last 2 minutes, and the test opens at the publish time. Students must start before the deadline; the normal test timer still applies.</p></div><div class="row"><button onclick="schedSave('${id}')">Save schedule</button>${t.publishAt>0?`<button class="sec" onclick="schedClear('${id}')">Remove schedule</button>`:''}<button class="sec" onclick="home()">Cancel</button></div>`);
+}
+// Publish time moved past the deadline: suggest a deadline 2 hours later
+function schedShift(){
+  const a=document.getElementById('sdt').value,d=document.getElementById('sdl');
+  if(a&&(!d.value||d.value<=a))d.value=lt(new Date(a).getTime()+2*36e5);
 }
 async function schedSave(id){
-  const v=document.getElementById('sdt').value,hr=+document.getElementById('shr').value||2,ms=v?new Date(v).getTime():0;
-  if(!ms||ms<=Date.now())return alert('Please choose a time in the future.');
-  try{await db.collection('tests').doc(id).update({published:false,sched:true,publishAt:ms,deadline:ms+hr*36e5,schedHrs:hr,resch:{}});alert('Scheduled for '+new Date(ms).toLocaleString()+'. Deadline: '+new Date(ms+hr*36e5).toLocaleString());home()}
+  const t=tests.find(x=>x.id===id);if(!t)return;
+  const v=document.getElementById('sdt').value,w=document.getElementById('sdl').value,ms=v?new Date(v).getTime():0,dl=w?new Date(w).getTime():0;
+  const open=t.publishAt>0&&t.publishAt<=Date.now()&&v===lt(t.publishAt);   // already opened on schedule: only its deadline changes
+  if(!open&&(!ms||ms<=Date.now()))return alert('Please choose a publish time in the future.');
+  if(!dl)return alert('Please choose the deadline date and time.');
+  if(dl<=ms)return alert('The deadline must be after the publish time.');
+  if(dl<=Date.now())return alert('Please choose a deadline in the future.');
+  try{await db.collection('tests').doc(id).update(open?{deadline:dl}:{published:false,sched:true,publishAt:ms,deadline:dl,resch:{}});alert((open?'Deadline changed to ':'Scheduled for '+new Date(ms).toLocaleString()+'. Deadline: ')+new Date(dl).toLocaleString());home()}
   catch(e){alert('Could not save: '+(e.message||e)+'. Make sure you published the latest Firebase rules.')}
 }
 async function schedClear(id){
@@ -2651,7 +2661,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(!timer&&!draft){const y=window.scrollY;home();window.scrollTo(0,y)}
 });
 // App version: always visible on every screen (login, home, tests, results)
-(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-F';
+(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-G';
 v.style.cssText='position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.7;color:#fff;text-shadow:0 1px 2px #000;z-index:9998;pointer-events:none';
 document.body.appendChild(v)})();
 init();
