@@ -270,6 +270,7 @@ window.addEventListener('popstate',e=>{
   if(timer){keep();toast('Please finish or submit the test first');return}
   if(draft&&!confirm('Leave without saving your changes?')){keep();return}
   if(!uid&&viewKind!=='root'){keep();mode='in';loginScreen();return}
+  if(viewKind==='stu'){keep();allStudents();return}
   if(viewKind!=='root'){keep();if(viewKind==='sec'){if(isTeacher)sec=null;else stuOpen=false}home();return}
   const n=Date.now();
   if(n-lastBack<2500){lastBack=0;try{history.back()}catch(e){}return}
@@ -1450,15 +1451,20 @@ const uniqDocs=(a,b)=>{const m=new Map();a.docs.concat(b.docs).forEach(d=>m.set(
 const AVC=['#1d4ed8','#6d28d9','#be185d','#b45309','#15803d','#0f766e','#b91c1c','#4338ca'];
 const isPhoto=v=>typeof v==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v);
 const avatar=(id,s)=>isPhoto(s.photo)?`<img class="av" src="${s.photo}" alt="">`:`<span class="av" style="background:${AVC[[...id].reduce((n,c)=>n+c.charCodeAt(0),0)%AVC.length]}" aria-hidden="true">${esc(([...(s.name||'').trim()][0]||'?').toUpperCase())}</span>`;
+const stuTile=(x,a,note)=>{a=a||{};const left=x.active===false;return `<button class="avb${left?' off':''}" onclick="stuDetail('${x.id}')"><span class="avw">${avatar(x.id,x)}${a.paid?'<i class="avk p" title="Paid">₹</i>':''}${a.premium?'<i class="avk s" title="Premium">★</i>':''}</span><span class="avn">${esc(x.name)}</span>${left?'<small>(left)</small>':note?`<small>${note}</small>`:''}</button>`};
+const STUKEY='<p class="mut" style="margin:0 0 4px"><span class="avk p">₹</span> Paid &nbsp; <span class="avk s">★</span> Premium</p>';
+let stuAll=false;   // student page was opened from "All students": Back returns there
+const stuBack=()=>stuAll?allStudents():home();
 async function sectionStudents(o){
+  stuAll=false;
   h(o+'<p class="mut">Loading…</p>');
   try{
     const vs=isVidSec(sec),[u0,u2,ac]=await Promise.all([db.collection('users').where('sec','==',sec).get(),db.collection('users').where('extra','array-contains',sec).get(),vs?db.collection('access').get():Promise.resolve({docs:[]})]),u=uniqDocs(u0,u2);
     const acc={};ac.docs.forEach(d=>acc[d.id]=d.data());
     const rows=u.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
     let s=`<p class="mut">${rows.length} student${rows.length===1?'':'s'} in ${esc(sec)} · tap a photo for the progress report</p>`;
-    if(vs&&rows.length)s+='<p class="mut" style="margin:0 0 4px"><span class="avk p">₹</span> Paid &nbsp; <span class="avk s">★</span> Premium</p>';
-    s+=rows.length?`<div class="card avg">${rows.map(x=>{const a=acc[x.id]||{},left=x.active===false;return `<button class="avb${left?' off':''}" onclick="stuDetail('${x.id}')"><span class="avw">${avatar(x.id,x)}${a.paid?'<i class="avk p" title="Paid">₹</i>':''}${a.premium?'<i class="avk s" title="Premium">★</i>':''}</span><span class="avn">${esc(x.name)}</span>${left?'<small>(left)</small>':x.sec!==sec?'<small>(extra)</small>':''}</button>`}).join('')}</div>`:'<div class="card mut">No students have joined this class yet.</div>';
+    if(vs&&rows.length)s+=STUKEY;
+    s+=rows.length?`<div class="card avg">${rows.map(x=>stuTile(x,acc[x.id],x.sec!==sec?'(extra)':'')).join('')}</div>`:'<div class="card mut">No students have joined this class yet.</div>';
     h(o+s);
   }catch(e){h(o+'<div class="card">Could not load students: '+esc(e.message||e)+'. Make sure you published the new Firebase rules.</div>')}
 }
@@ -1485,33 +1491,37 @@ async function stuDetail(id){
     try{(await db.collection('retakes').where('uid','==',id).get()).docs.forEach(d=>{rta[d.data().testId]=d.data().allowed||1})}catch(e){}
     const secsOf=[s.sec].concat(Array.isArray(s.extra)?s.extra:[]),ts=tests.filter(t=>secsOf.includes(t.section)&&pubNow(t)),tk=ts.filter(t=>res[t.id]);
     const avg=tk.length?Math.round(tk.reduce((q,t)=>q+res[t.id].score/res[t.id].total*100,0)/tk.length):0;
-    let o=`<button class="sec" onclick="home()">← Back</button><div class="avh">${avatar(id,s)}<div style="min-width:0"><h1 style="margin:0">${esc(s.name)}</h1><p class="mut" style="margin:2px 0 8px;overflow-wrap:anywhere">${esc(s.email)} · ${esc(s.sec)}</p><div class="row"><button class="sec" onclick="photoPick('${id}')">📷 ${isPhoto(s.photo)?'Change photo':'Add photo'}</button>${isPhoto(s.photo)?`<button class="sec" onclick="photoSave('${id}','')">Remove</button>`:''}</div></div></div><div class="row" style="gap:10px;flex-wrap:nowrap">${box(tk.length+'/'+ts.length,'Tests taken')}${box(avg+'%','Average')}</div><div class="card"><label class="mut">Move to class</label><select onchange="moveStu('${id}',this.value)">${Object.keys(CLS).map(c=>`<option ${CLS[c]===s.sec?'selected':''}>${c}</option>`).join('')}</select></div><div class="card"><label class="mut">Student name</label><input type="text" id="sn" value="${esc(s.name||'')}" placeholder="Full name"><button class="sec" style="margin-top:8px" onclick="saveName('${id}')">Save name</button></div>${accessCard(id,s)}${statCard(id,s)}${extraCard(id,s)}${isVidSec(s.sec)?accCard(id,ad&&ad.exists?ad.data():{}):''}<div class="card"><label class="mut">Password</label><button class="sec" onclick="sendReset('${esc(s.email)}')">Send password reset email</button><p id="rsm" class="mut" style="margin:6px 0 0"></p></div>`;
+    let o=`<button class="sec" onclick="stuBack()">← Back</button><div class="avh">${avatar(id,s)}<div style="min-width:0"><h1 style="margin:0">${esc(s.name)}</h1><p class="mut" style="margin:2px 0 8px;overflow-wrap:anywhere">${esc(s.email)} · ${esc(s.sec||'No class yet')}</p><div class="row"><button class="sec" onclick="photoPick('${id}')">📷 ${isPhoto(s.photo)?'Change photo':'Add photo'}</button>${isPhoto(s.photo)?`<button class="sec" onclick="photoSave('${id}','')">Remove</button>`:''}</div></div></div><div class="row" style="gap:10px;flex-wrap:nowrap">${box(tk.length+'/'+ts.length,'Tests taken')}${box(avg+'%','Average')}</div><div class="card"><label class="mut">Move to class</label><select onchange="moveStu('${id}',this.value)">${Object.values(CLS).includes(s.sec)?'':'<option value="" disabled selected>Choose class</option>'}${Object.keys(CLS).map(c=>`<option ${CLS[c]===s.sec?'selected':''}>${c}</option>`).join('')}</select></div><div class="card"><label class="mut">Student name</label><input type="text" id="sn" value="${esc(s.name||'')}" placeholder="Full name"><button class="sec" style="margin-top:8px" onclick="saveName('${id}')">Save name</button></div>${accessCard(id,s)}${statCard(id,s)}${extraCard(id,s)}${isVidSec(s.sec)?accCard(id,ad&&ad.exists?ad.data():{}):''}<div class="card"><label class="mut">Password</label><button class="sec" onclick="sendReset('${esc(s.email)}')">Send password reset email</button><p id="rsm" class="mut" style="margin:6px 0 0"></p></div>`;
     ts.forEach(t=>{const x=res[t.id],L=alls[t.id]||[],pend=x&&(rta[t.id]||1)>genOf(x);o+=`<div class="card"><div class="row sp"><b>${esc(t.title)}${L.length>1?' · Attempt '+L.length:''}</b><span>${x?x.score+'/'+x.total:'<span style="color:var(--bad)">Not attempted</span>'}</span></div>${x?`<div class="mut">${new Date(x.at).toLocaleString()}</div>${L.length>1?`<div class="mut">${L.map((r,i)=>'Attempt '+(i+1)+': '+r.score+'/'+r.total).join(' · ')}</div>`:''}${bar(Math.round(x.score/x.total*100))}${timeChips(t,x)}<div style="margin-top:8px">${pend?`<span style="color:var(--ac)">🔁 Reassigned – waiting</span> <button class="sec" onclick="reassignSt('${t.id}','${id}',${genOf(x)},false)">Cancel</button>`:`<button class="sec" onclick="reassignSt('${t.id}','${id}',${genOf(x)},true)">🔁 Reassign test</button>`}</div>`:''}</div>`});
+    if(stuAll){o+=`<div class="card"><h2 style="margin-top:0">Delete student</h2><p class="mut" style="margin:0 0 8px">Removes the student and all their results permanently.</p><button class="del" onclick="userDel('${id}')">Delete student</button></div>`;rootNext='stu'}
     h(o);
-  }catch(e){h('<div class="card">Could not load: '+esc(e.message||e)+'</div><button onclick="home()">Back</button>')}
+  }catch(e){h('<div class="card">Could not load: '+esc(e.message||e)+'</div><button onclick="stuBack()">Back</button>')}
 }
 async function saveName(id){
   const n=document.getElementById('sn').value.trim();
   if(n.length<2||/@/.test(n)||!/\p{L}/u.test(n))return alert('Please enter a real name (not an email or number).');
   try{await db.collection('users').doc(id).update({name:n});alert('Name updated.');stuDetail(id)}catch(e){alert('Could not save: '+(e.message||e))}
 }
-async function moveStu(id,c){try{await db.collection('users').doc(id).update({cls:c,sec:CLS[c]});home()}catch(e){alert('Could not move: '+(e.message||e))}}
+async function moveStu(id,c){try{await db.collection('users').doc(id).update({cls:c,sec:CLS[c]});stuBack()}catch(e){alert('Could not move: '+(e.message||e))}}
+// Every student, class by class, as round photos
 async function allStudents(){
+  stuAll=true;
   h('<p class="mut">Loading…</p>');
   try{
-    const u=await db.collection('users').get();
-    const rows=u.docs.filter(d=>d.id!==uid).map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.sec||'').localeCompare(b.sec||'')||(a.name||'').localeCompare(b.name||''));
-    let o=`<h1>All students</h1><p class="mut">${rows.length} registered · Disabled students cannot take tests or watch videos.</p><div class="card scroll"><table><tr><th>Name</th><th>Class</th><th>Email</th><th>Action</th></tr>`;
-    rows.forEach(s=>{const off=s.active===false;o+=`<tr><td>${esc(s.name)}${off?' <span style="color:var(--bad)">(disabled)</span>':''}</td><td>${esc(s.sec||'–')}</td><td>${esc(s.email)}</td><td style="white-space:nowrap"><button class="${off?'':'sec'}" onclick="userOff('${s.id}',${off})">${off?'Enable':'Disable'}</button> <button class="del" onclick="userDel('${s.id}')">Delete</button></td></tr>`});
-    h(o+`</table></div><button onclick="home()">Back</button>`);
+    const [u,ac]=await Promise.all([db.collection('users').get(),db.collection('access').get().catch(()=>({docs:[]}))]),acc={};
+    ac.docs.forEach(d=>acc[d.id]=d.data());
+    const rows=u.docs.filter(d=>d.id!==uid).map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+    const NONE='No class yet',by={};
+    rows.forEach(x=>{const k=!x.pending&&x.sec||NONE;(by[k]=by[k]||[]).push(x)});
+    const cats=SECS.filter(k=>by[k]).concat(Object.keys(by).filter(k=>k!==NONE&&!SECS.includes(k)).sort(),by[NONE]?[NONE]:[]);
+    let o=`<button class="sec" onclick="home()">← Back</button><h1 style="margin-top:12px">All students</h1><p class="mut">${rows.length} registered · tap a photo for the progress report</p>`;
+    if(rows.some(x=>(acc[x.id]||{}).paid||(acc[x.id]||{}).premium))o+=STUKEY;
+    cats.forEach(k=>{o+=`<h2 style="margin:18px 0 0">${esc(k)} <span class="mut" style="font-weight:400">(${by[k].length})</span></h2><div class="card avg">${by[k].map(x=>stuTile(x,acc[x.id],x.rejected?'(rejected)':x.pending?'(pending)':'')).join('')}</div>`});
+    h(o+(rows.length?'':'<div class="card mut">No students yet.</div>'));
   }catch(e){h('<div class="card">Could not load: '+esc(e.message||e)+'</div><button onclick="home()">Back</button>')}
 }
-async function userOff(id,enable){
-  if(!enable&&!confirm('Disable this student? They will not be able to take tests or watch videos. Old results are kept and you can enable them again.'))return;
-  try{await db.collection('users').doc(id).update({active:enable});allStudents()}catch(e){alert('Could not change: '+(e.message||e))}
-}
 async function userDel(id){
-  if(!confirm('Delete this student permanently? Their profile, results, attempts, test assignments and individual class will be removed. Their login must be removed separately in the Firebase console. This cannot be undone.\n\nTo only stop them from taking tests, use Disable instead.'))return;
+  if(!confirm('Delete this student permanently? Their profile, results, attempts, test assignments and individual class will be removed. Their login must be removed separately in the Firebase console. This cannot be undone.\n\nTo only stop them from taking tests, use Mark as left instead.'))return;
   try{
     const [r,sr]=await Promise.all([db.collection('results').where('uid','==',id).get(),db.collection('users/'+id+'/results').get()]);
     for(const d of r.docs)await db.collection('results').doc(d.id).delete();
@@ -2729,7 +2739,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(!timer&&!draft){const y=window.scrollY;home();window.scrollTo(0,y)}
 });
 // App version: always visible on every screen (login, home, tests, results)
-(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-I';
+(function(){const v=document.createElement('div');v.id='appver';v.textContent='App version 23-Dec-J';
 v.style.cssText='position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.7;color:#fff;text-shadow:0 1px 2px #000;z-index:9998;pointer-events:none';
 document.body.appendChild(v)})();
 init();
