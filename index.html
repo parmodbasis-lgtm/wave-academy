@@ -178,18 +178,22 @@ img[style*="border-radius:50%"][width="96"],img[style*="border-radius:50%"][widt
 .avh{display:flex;align-items:center;gap:14px;margin:14px 0}.avh .av{width:84px;height:84px;font-size:36px}
 /* DPP tiles for students */
 .dt-p{display:block;height:7px;margin-top:8px;border-radius:9px;background:#dbe4f5;overflow:hidden}.dt-p i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#1d6fe8,#16a34a)}
-.dtop b{font-size:18px}.dt-h{margin:20px 2px 0;font-size:17px}
-#app .dt{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0;padding:0 14px 0 0!important;text-align:left;overflow:hidden;background:#fff!important;color:#0c1330!important;border:1px solid #c5d1e8!important;border-bottom-width:4px!important;border-radius:18px!important;box-shadow:0 4px 12px rgba(4,25,74,.1)!important;transition:transform .12s,border-width .12s;-webkit-tap-highlight-color:transparent}
-#app .dt:active{transform:translateY(3px) scale(.985);border-bottom-width:1px!important}
-#app .dt:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
-.dt-n{flex:none;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;width:74px;min-height:104px;background:linear-gradient(160deg,#1d6fe8,#0a2a78);color:#fff;font-size:30px;font-weight:800;line-height:1.05}.dt-n small{font-size:12px;font-weight:700;letter-spacing:1.5px;opacity:.9}
-.dt-m{flex:1;min-width:0;padding:12px 0}.dt-m>b{display:block;font-size:16px;line-height:1.3;overflow-wrap:anywhere}.dt-d{display:block;margin-top:4px;font-size:13px;font-weight:400;color:#3a4257}
+.dtop b{font-size:18px}.dt-h{margin:20px 2px 12px;font-size:17px}
+#app .dt{position:relative;display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:0!important;text-align:left;background:none!important;color:#0c1330!important;border:0!important;box-shadow:none!important;transition:transform .12s;-webkit-tap-highlight-color:transparent}
+#app :not(.dt)+.dt{margin-top:14px}
+#app .dt:active{transform:translateY(2px) scale(.985)}
+#app .dt:focus-visible{outline:3px solid #f59e0b;outline-offset:2px;border-radius:18px}
+/* dotted line joining the numbers: starts at the first DPP and stops at the last */
+.dt::before{content:'';position:absolute;left:32px;top:-14px;bottom:0;width:5px;background:radial-gradient(circle,#9db7e6 2.3px,transparent 2.7px) 0 0/5px 10px round}:not(.dt)+.dt::before{top:50%}.dt:not(:has(+.dt))::before{bottom:50%}
+.dt-n{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:68px;height:68px;box-sizing:border-box;border:4px solid #fff;border-radius:50%;background:linear-gradient(160deg,#1d6fe8,#0a2a78);box-shadow:0 6px 0 rgba(10,42,120,.35),0 8px 14px rgba(4,25,74,.25);color:#fff;font-size:22px;font-weight:800;line-height:1.05}.dt-n small{font-size:9px;font-weight:700;letter-spacing:1.5px}
+.dt-m{flex:1;min-width:0;padding:12px 66px 12px 14px;background:#fff;border:1px solid #c5d1e8;border-radius:16px;box-shadow:0 3px 10px rgba(4,25,74,.08)}.dt-m>b{display:block;font-size:16px;line-height:1.3;overflow-wrap:anywhere}.dt-d{display:block;margin-top:4px;font-size:13px;font-weight:400;color:#3a4257}
 .dt-a{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:#0b57c4}
-.dt-g{flex:none;display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#1ea34f,#06663a);box-shadow:0 4px 10px rgba(6,102,58,.35)}
+.dt-g,.dt-r{position:absolute;right:11px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.dt-g{width:40px;height:40px;background:linear-gradient(145deg,#1ea34f,#06663a);box-shadow:0 4px 10px rgba(6,102,58,.35)}
+.dt-r{right:8px;width:52px;height:52px;background:radial-gradient(closest-side,#fff 76%,transparent 78%),conic-gradient(#16a34a calc(var(--p)*1%),#dbe4f5 0)}.dt-r i{font-style:normal;font-size:13px;font-weight:800}
 .dt.go .dt-n{background:linear-gradient(160deg,#f59e0b,#b45309)}.dt.go .dt-g{background:linear-gradient(145deg,#f59e0b,#b45309);box-shadow:none}.dt.go .dt-a{color:#a04505}
 .dt.dn .dt-n{background:linear-gradient(160deg,#178a45,#06663a)}.dt.dn .dt-a{color:#06663a}
 .dt.lk .dt-n{background:#64748b}.dt.lk .dt-g{background:#e2e8f0;box-shadow:none}.dt.lk .dt-a{color:#475569}
-.dt-r{flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:radial-gradient(closest-side,#fff 76%,transparent 78%),conic-gradient(#16a34a calc(var(--p)*1%),#dbe4f5 0)}.dt-r i{font-style:normal;font-size:14px;font-weight:800}
 @media(prefers-reduced-motion:no-preference){.dt.nw .dt-g{animation:dtp 2.2s ease-in-out infinite}@keyframes dtp{50%{transform:scale(1.09)}}}
 /* Teacher home: classes as small tabs */
 .sgr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
