@@ -203,6 +203,8 @@ img[style*="border-radius:50%"][width="96"],img[style*="border-radius:50%"][widt
 .dt.go .dt-n{background:linear-gradient(160deg,#f59e0b,#b45309)}.dt.go .dt-g{background:linear-gradient(145deg,#f59e0b,#b45309);box-shadow:none}.dt.go .dt-a{color:#a04505}
 .dt.dn .dt-n{background:linear-gradient(160deg,#178a45,#06663a)}.dt.dn .dt-a{color:#06663a}
 .dt.lk .dt-n{background:#64748b}.dt.lk .dt-g{background:#e2e8f0;box-shadow:none}.dt.lk .dt-a{color:#475569}
+.dt.ov .dt-n{background:linear-gradient(160deg,#94a3b8,#475569)}.dt.ov .dt-g{background:#fde8e8;box-shadow:none}.dt.ov .dt-a{color:#b42318}
+.dt-c{display:block;font-size:26px;font-weight:800;line-height:1.2;color:#0b57c4}
 @media(prefers-reduced-motion:no-preference){.dt.nw .dt-g{animation:dtp 2.2s ease-in-out infinite}@keyframes dtp{50%{transform:scale(1.09)}}}
 /* Red number on "Pending approvals" */
 .pdn{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;box-sizing:border-box;margin:-4px 0 -4px 10px;padding:0 7px;border:2px solid #fff;border-radius:99px;background:#dc2626;color:#fff;font-size:14px;font-weight:800;line-height:1;vertical-align:middle}.pdn[hidden]{display:none}
@@ -286,7 +288,7 @@ function wmApply(){let w=document.getElementById('wm');const on=false;
 ['copy','cut','contextmenu','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(!isTeacher&&uid&&!/^(INPUT|TEXTAREA)$/.test((e.target||{}).tagName||''))e.preventDefault()}));
 const barHtml=()=>`<div style="position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:8px 6px;margin:0 -4px 8px;background:rgba(40,12,0,.8);border-bottom:1px solid rgba(255,226,122,.35)"><img src="${SLOGO}" alt="" width="38" height="38" style="border-radius:50%;background:#fff;flex:none"><b style="font-family:Georgia,serif;color:#ffe27a;font-size:17px;white-space:nowrap">The Wave Academy</b></div>`;
 const fitHdr=()=>document.querySelectorAll('.hdrt').forEach(e=>{let f=30;e.style.fontSize=f+'px';while(e.scrollWidth>e.clientWidth&&f>14){f-=1;e.style.fontSize=f+'px'}});
-const VER='23-Dec-O',REFRESH=`Refresh<span class="rfv">Version ${VER}</span>`;
+const VER='24-Dec-A',REFRESH=`Refresh<span class="rfv">Version ${VER}</span>`;
 const fitRoot=()=>{const m=$app.classList,e=document.scrollingElement;m.remove('tight');const over=e.scrollHeight-e.clientHeight;if(uid&&viewKind==='root'&&over>0&&over<=50)m.add('tight')};
 const h=(html)=>{$app.innerHTML=('')+html;window.scrollTo(0,0);fitWT();fitHdr();viewKind=rootNext||'sub';rootNext=null;fitRoot();try{wmApply()}catch(e){}try{const f=document.getElementById('rfb');if(f)f.remove()}catch(e){}if(uid)hideLg()};
 let lastBack=0;
@@ -613,6 +615,7 @@ function openHash(){
 }
 // Share a test or DPP: a square image with the details, and the link as its caption
 const shWhen=ms=>dppDate(ms)+', '+new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:true}).toUpperCase();
+const shortWhen=ms=>shWhen(ms).replace(' '+new Date().getFullYear(),'');   // no year when it is this year
 function shareCanvas(t,logo){
   const S=1080,P=70,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),F=(w,n)=>x.font=w+' '+n+'px LB,Georgia,serif';
   const {nm,dt}=nameDate(t),kind=t.dpp?'DPP':'TEST',soon=!pubNow(t)&&t.publishAt>0;
@@ -730,7 +733,7 @@ async function fixNums(){
   try{for(const t of diff)await db.collection('tests').doc(t.id).update({num:want[t.id]||0}).catch(()=>{})}catch(e){}
   numBusy=false;
 }
-const sortT=a=>isTeacher?a.slice().sort((x,y)=>{const p=x.num||0,q=y.num||0;if(!p&&!q)return(y.created||0)-(x.created||0);if(!p)return -1;if(!q)return 1;return q-p}):a.slice().sort((x,y)=>{const dx=mine[x.id]&&!canRetake(x.id)?1:0,dy=mine[y.id]&&!canRetake(y.id)?1:0;return dx-dy||(x.num||9999)-(y.num||9999)||(x.created||0)-(y.created||0)});
+const sortT=a=>isTeacher?a.slice().sort((x,y)=>{const p=x.num||0,q=y.num||0;if(!p&&!q)return(y.created||0)-(x.created||0);if(!p)return -1;if(!q)return 1;return q-p}):a.slice().sort((x,y)=>{return stuRank(x)-stuRank(y)||(x.num||9999)-(y.num||9999)||(x.created||0)-(y.created||0)});
 function applyVis(){
   if(!isTeacher)rawTests.forEach(t=>{const a=att[t.id];if(t.ver&&a&&(a.updated||0)<t.ver&&!isAsg(t)&&!(mine[t.id]&&canRetake(t.id))){delete att[t.id];try{db.collection('users/'+uid+'/attempts').doc(t.id).delete().catch(()=>{})}catch(e){}}});
   tests=isTeacher?rawTests:rawTests.filter(t=>pubNow(t)||isAsg(t)||(t.publishAt>0&&mySecs().includes(t.section)));
@@ -802,14 +805,6 @@ async function asgSave(){
     await db.collection('tests').doc(asgT.id).update({assigned:[...asgSel]});alert(asgSel.size?'Test assigned to '+asgSel.size+' student(s).':'Assignment removed.');home()}
   catch(e){alert('Could not save: '+(e.message||e)+'. Make sure you published the latest Firebase rules.')}
 }
-function stuTC(t){
-  if(locked(t)){const left=opensAt(t)-Date.now(),soon=left<=120000;
-    return `<div class="card cdw" data-id="${t.id}"><div class="row sp"><div><h2>${numTxt(t)?'<span style="color:var(--ac)">'+numTxt(t)+'</span> · ':''}${esc(t.dpp?nameDate(t).nm:t.title)}<span class="bdg n">🔒 Upcoming</span></h2><div class="mut">${t.questions.length} questions · ${durMin(t)} min</div>${soon?`<div style="margin-top:8px;font-size:15px">Starts in</div><div class="big cd" data-at="${opensAt(t)}" style="color:var(--ac)">${cdTxt(left)}</div>`:`<div style="margin-top:6px">🕒 ${myRs(t)?'Rescheduled for you. ':''}Opens on ${new Date(opensAt(t)).toLocaleString()}</div><div class="mut">A countdown will appear 2 minutes before the start.</div>`}</div><div class="row"><button disabled style="opacity:.5">Start</button></div></div></div>`}
-  const done=mine[t.id],a=att[t.id],all=mineAll[t.id]||[],rt=canRetake(t.id),info=`${t.questions.length} questions · ${durMin(t)} min${dueAt(t)?' · until '+new Date(dueAt(t)).toLocaleString():''}`;
-    const pcx=done&&done.total?Math.max(0,Math.round(done.score/done.total*100)):0,bd=rt?'<span class="bdg pz">🔁 Retake</span>':done?`<span class="bdg ${pcx>=60?'ok':pcx>=35?'md':'lo'}">Score ${pcx}%</span>`:a?'<span class="bdg md">⏸ In progress</span>':over(t)?'':'<span class="bdg n">🆕 New</span>';
-    return `<div class="card"><div class="row sp"><div><h2>${numTxt(t)?'<span style="color:var(--ac)">'+numTxt(t)+'</span> · ':''}${esc(t.dpp?nameDate(t).nm:t.title)}${bd}</h2><div class="mut">${info}</div>${a&&(!done||rt)?`<div class="mut">⏸ Paused · ${clk(a.remaining)} left</div>`:''}${all.length>1?`<div class="mut" style="margin-top:4px">${all.map((r,i)=>'Attempt '+(i+1)+': '+r.score+'/'+r.total).join(' · ')}</div>`:''}${rt?`<div style="margin-top:4px;color:var(--ac)">🔁 Your teacher has reassigned this test</div>`:''}</div>
-    <div class="row">${done?`<b>${done.score}/${done.total}</b>${all.length>1?all.map((r,i)=>`<button onclick="showReview('${t.id}','',${i})">Attempt ${i+1}</button>`).join(''):''}${rt?`<button onclick="start('${t.id}')">${a?'Resume':'🔁 Retake'}</button>`:''}`:(a?`<button onclick="start('${t.id}')">Resume</button>`:(over(t)?`<b style="color:var(--bad)">Time Over!!!</b>`:`<button onclick="start('${t.id}')">Start</button>`))}</div>${done&&all.length<=1?`<button onclick="showReview('${t.id}')" style="width:100%;margin-top:10px">📖 View answers</button>`:''}</div></div>`;
-}
 const expiredCard=()=>`<div class="card" style="border-color:#e0aa00"><h2 style="margin:0">Your access has ended</h2><p class="mut" style="margin:6px 0 10px">Your access ended on ${dppDate(myExpires)}. You can still view your past test results. Contact us to renew your access.</p><button onclick="window.open('https://wa.me/919999715042?text='+encodeURIComponent('Hello, I want to renew my Wave Academy access'),'_blank')">📞 Contact us</button></div>`;
 const expiryNote=()=>myExpires>0&&myExpires-Date.now()<7*86400000?`<div class="card" style="border-color:#e0aa00">⏰ Your access ends on ${dppDate(myExpires)}. Contact us to renew.</div>`:'';
 const accessCard=(id,s)=>{const a=s.acc||{},ex=s.expires?new Date(s.expires-new Date(s.expires).getTimezoneOffset()*60000).toISOString().slice(0,10):'';return `<div class="card"><h2 style="margin-top:0">Access &amp; expiry</h2><label class="mut">Access end date (leave empty = no expiry)</label><input type="date" id="axd" value="${ex}"><div class="row" style="margin-top:6px"><button class="sec" onclick="axMonths(1)">+1 mahina</button><button class="sec" onclick="axMonths(5)">+5 mahine</button></div>${[['tests','📝 Weekly Tests'],['dpp','📘 DPP Section'],['notes','📚 Notes']].map(([k,l])=>`<label style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" class="axc" value="${k}" ${a[k]!==false?'checked':''} style="width:22px;height:22px;margin:0">${l}</label>`).join('')}<button onclick="saveAccess('${id}')">Save access</button><p id="axm" style="margin:6px 0 0"></p></div>`};
@@ -819,34 +814,45 @@ async function saveAccess(id){
   const expires=v?new Date(v+'T23:59:59').getTime():0;
   try{await db.collection('users').doc(id).update({expires,acc});m.style.color='var(--ok)';m.textContent='Saved.'}catch(e){m.style.color='var(--bad)';m.textContent='Could not save: '+(e.message||e)}
 }
-// Student's DPP tile: the whole tile is the button. New, in progress (how many answered), finished (score ring) or not open yet
+// Student's tile for a test or DPP: the whole tile is the button. New, in progress, finished (score ring), not open yet or time over
 const dppPend=t=>!mine[t.id]||canRetake(t.id);
-function dppCard(t){
-  const id=t.id,done=mine[id],pend=dppPend(t),a=att[id],n=t.questions.length,lk=locked(t);
-  const an=pend&&a?(a.answers||[]).filter(x=>x>=0).length:0,pc=done&&done.total?Math.max(0,Math.round(done.score/done.total*100)):0;
-  const st=lk?'lk':!pend?'dn':a?'go':'nw',act={lk:'Locked',dn:'View answers',go:'Resume',nw:done?'Retake':'Start'}[st];
-  const sub=lk?'Opens '+shWhen(opensAt(t)):st==='go'?an+' of '+n+' answered':[t.dday?dppDate(t.dday):'',n+' question'+(n===1?'':'s')].filter(Boolean).join(' · ');
-  const fn=lk?`toast('This DPP has not opened yet')`:pend?`start('${id}')`:`showReview('${id}')`;
-  return `<button class="dt ${st}" onclick="${fn}"><span class="dt-n"><small>DPP</small>${t.num>0?String(t.num).padStart(2,'0'):'–'}</span><span class="dt-m"><b>${esc((t.concept||'').trim()||t.title)}</b><span class="dt-d">${sub}</span>${st==='go'?`<span class="dt-p"><i style="width:${Math.round(an/n*100)}%"></i></span>`:''}<span class="dt-a">${act}</span></span>${st==='dn'?`<span class="dt-r" style="--p:${pc}"><i>${done.score}/${done.total}</i></span>`:`<span class="dt-g" aria-hidden="true">${lk?'🔒':TI.play}</span>`}</button>`;
+const missed=t=>dppPend(t)&&!locked(t)&&over(t)&&!att[t.id]&&!canRetake(t.id);
+const stuRank=t=>missed(t)?2:dppPend(t)?0:1;
+function workTile(t){
+  const id=t.id,done=mine[id],pend=dppPend(t),a=pend&&att[id],n=t.questions.length,qs=n+' question'+(n===1?'':'s'),kind=t.dpp?'DPP':'TEST';
+  const st=locked(t)?'lk':!pend?'dn':a?'go':missed(t)?'ov':'nw',act={lk:'Locked',dn:'View answers',go:'Resume',ov:'Time over',nw:done?'Retake':'Start'}[st];
+  const an=a?(a.answers||[]).filter(x=>x>=0).length:0,pc=done&&done.total?Math.max(0,Math.round(done.score/done.total*100)):0;
+  const L=[t.dpp?[t.dday?dppDate(t.dday):'',qs].filter(Boolean).join(' · '):qs+' · '+durMin(t)+' min'];
+  let cd='';
+  if(st==='lk'){
+    const left=opensAt(t)-Date.now();
+    if(left<=120000)cd=`<span class="dt-d">Starts in</span><span class="cd dt-c" data-at="${opensAt(t)}">${cdTxt(left)}</span>`;
+    else L.push((myRs(t)?'Rescheduled for you. ':'')+'Opens '+shortWhen(opensAt(t)));
+  }else if(st==='go')L.push(an+' of '+n+' answered'+(!t.dpp&&a.remaining>0?' · '+clk(a.remaining)+' left':''));
+  else if(dueAt(t)&&st!=='dn')L.push((st==='ov'?'Closed ':'Till ')+shortWhen(dueAt(t)));
+  if(pend&&done)L.push('🔁 Your teacher has reassigned this '+(t.dpp?'DPP':'test'));
+  const fn=st==='lk'?`toast('This ${t.dpp?'DPP':'test'} has not opened yet')`:st==='ov'?`toast('Time over. This ${t.dpp?'DPP':'test'} is closed')`:pend?`start('${id}')`:`showReview('${id}')`;
+  return `<button class="dt ${st}${st==='lk'?' cdw':''}" data-id="${id}" onclick="${fn}"><span class="dt-n"><small>${kind}</small>${t.num>0?String(t.num).padStart(2,'0'):'–'}</span><span class="dt-m"><b>${esc(nameDate(t).nm)}</b>${L.map(x=>`<span class="dt-d">${x}</span>`).join('')}${cd}${st==='go'?`<span class="dt-p"><i style="width:${Math.round(an/n*100)}%"></i></span>`:''}<span class="dt-a">${act}</span></span>${st==='dn'?`<span class="dt-r" style="--p:${pc}"><i style="font-size:${Math.min(13,60/(done.score+'/'+done.total).length)}px">${done.score}/${done.total}</i></span>`:`<span class="dt-g" aria-hidden="true">${st==='lk'?'🔒':st==='ov'?'⌛':TI.play}</span>`}</button>`;
 }
-// Top of the DPP page: how many are still to do
-function dppTop(L){
-  const n=L.filter(dppPend).length,k=L.length;
-  return `<div class="card dtop"><div class="row sp"><b>📘 Pending DPP : ${n}</b><span class="mut">${k-n} of ${k} done</span></div><span class="dt-p"><i style="width:${k?Math.round((k-n)/k*100):0}%"></i></span></div>`;
+// Top of the DPP and Tests pages: how many are still to do
+function listTop(label,n,done,k,when){
+  return `<div class="card dtop"><div class="row sp"><b>${label} : ${n}</b><span class="mut">${done} of ${k} done</span></div><span class="dt-p"><i style="width:${k?Math.round(done/k*100):0}%"></i></span>${when?`<div class="mut" style="margin-top:8px">🗓 ${when}</div>`:''}</div>`;
 }
+const dppTop=L=>{const n=L.filter(dppPend).length;return listTop('📘 Pending DPP',n,L.length-n,L.length)};
 const disSet=()=>{try{return JSON.parse(localStorage.getItem('wa_dis')||'[]')}catch(e){return []}};
 function disNote(id){try{const a=disSet();a.push(id);localStorage.setItem('wa_dis',JSON.stringify(a.slice(-50)))}catch(e){}home()}
 const noteKey=t=>{const r=myRs(t);return r?t.id+':'+r.from:t.id};
 const noteBox=()=>{if(isTeacher)return '';const dis=disSet();return tests.filter(t=>(myRs(t)||t.publishAt>0&&pubNow(t))&&!locked(t)&&!mine[t.id]&&!over(t)&&!dis.includes(noteKey(t))).map(t=>`<div class="card" style="border-color:#e0aa00"><div class="row sp" style="flex-wrap:nowrap"><div><b>📣 ${myRs(t)?'Test rescheduled for you':'New test available'}</b><div>${esc(tName(t))}</div><div class="mut">${dueAt(t)?'Open until '+new Date(dueAt(t)).toLocaleString():''}</div></div><div style="display:flex;gap:6px;flex-shrink:0"><button onclick="start('${t.id}')">Start</button><button class="sec" onclick="disNote('${noteKey(t)}')">✕</button></div></div></div>`).join('')};
-const asgBox=()=>{const L=isTeacher?[]:tests.filter(excl);return L.length?`<h2 style="margin:14px 0 0">⭐ Assigned to you</h2><p class="mut" style="margin:2px 0 0">Your teacher gave you these tests.</p>`+L.map(stuTC).join(''):''};
+const asgBox=()=>{const L=isTeacher?[]:tests.filter(excl);return L.length?`<h2 style="margin:14px 0 0">⭐ Assigned to you</h2><p class="mut" style="margin:2px 0 0">Your teacher gave you these tests.</p>`+L.map(workTile).join(''):''};
 function stuCard(sc){
   if(isTeacher)return '';
   const L=tests.filter(t=>!sc||(t.section||'Other')===sc),dpp=L.filter(t=>t.dpp&&(!isInd(t)||regAsg(t))&&!excl(t));
   const nd=dpp.filter(dppPend).length,up=L.filter(t=>!t.dpp&&(pubNow(t)||locked(t)||isAsg(t))&&!(mine[t.id]&&!canRetake(t.id))&&!(over(t)&&!att[t.id])),nt=up.length;
   // date shown beside the count: when the next test opens, or else the nearest deadline of a test that is already open
-  const min=a=>a.length?Math.min(...a):0,next=min(up.filter(locked).map(opensAt)),due=min(up.map(dueAt).filter(Boolean)),day=ms=>shWhen(ms).replace(' '+new Date().getFullYear(),'');
-  const when=!nt?'':next?day(next):due?'Till '+day(due):'Open now';
-  const showD=myAcc.dpp!==false&&dppMode!=='weekly'&&(dpp.length||hasNeg({section:sc})),pc=dpp.length?Math.round((dpp.length-nd)/dpp.length*100):0;
+  const min=a=>a.length?Math.min(...a):0,next=min(up.filter(locked).map(opensAt)),due=min(up.map(dueAt).filter(Boolean));
+  const when=!nt?'':next?shortWhen(next):due?'Till '+shortWhen(due):'Open now';
+  if(dppOn()&&dppMode==='weekly'&&!indOn){const T=L.filter(t=>!t.dpp&&(!isInd(t)||regAsg(t))&&!excl(t));return listTop('📝 Upcoming Tests',nt,T.filter(t=>!dppPend(t)).length,T.length,when)}
+  const showD=myAcc.dpp!==false&&(dpp.length||hasNeg({section:sc})),pc=dpp.length?Math.round((dpp.length-nd)/dpp.length*100):0;
   // on the class page a tile opens its list; elsewhere it only shows the count
   const go=sc&&dppOn()&&!dppMode&&!indOn,tile=(c,mode,n,l,x)=>go?`<button class="su ${c}" onclick="dppMode='${mode}';home()">${n}<b>${l}</b>${x}<i class="su-go">${TI.go}</i></button>`:`<div class="su ${c}">${n}<b>${l}</b>${x}</div>`;
   const big=n=>`<span class="su-n">${n}</span>`;
@@ -974,7 +980,7 @@ function home(){normMine();wmOn=false;liveStop();
   const hdTop=`<div style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.92);border-radius:16px;padding:8px 14px;margin:8px 0;box-shadow:0 4px 12px rgba(0,0,0,.3);border:2px solid #e0a100;width:100%;box-sizing:border-box"><img src="${SLOGO}" alt="" width="50" height="50" style="border-radius:50%;flex:none;background:#fff"><b class="hdrt" style="font-family:Georgia,serif;font-size:30px;line-height:1.1;color:#b34700;white-space:nowrap;flex:1;min-width:0;overflow:hidden">The Wave Academy</b></div>`;
   const hd=hdTop;
   if(!isTeacher&&!stuOpen&&mySecs().length===1){sec=mySecs()[0];stuOpen=true}
-  if(!isTeacher&&expiredMode){return h(hd+expiredCard()+tests.filter(t=>mine[t.id]).map(t=>t.dpp?dppCard(t):stuTC(t)).join('')+lob())}
+  if(!isTeacher&&expiredMode){return h(hd+expiredCard()+tests.filter(t=>mine[t.id]).map(workTile).join('')+lob())}
   if(!isTeacher&&!stuOpen){
     return h(hd+banner()+noteBox()+stuCard()+asgBox()+'<p class="mut">Choose a section.</p>'+(tests.some(isInd)?indCard():'')+mySecs().map(s=>`<div class="card opt" style="display:block" onclick="sec='${s}';stuOpen=true;dppMode=null;indOn=false;home()"><div class="row sp"><div style="display:flex;align-items:center">${sic(s)}<h2 style="margin:0">${esc(s)}</h2></div><span class="mut">›</span></div></div>`).join('')+lob());
   }
@@ -1005,8 +1011,9 @@ function home(){normMine();wmOn=false;liveStop();
   else if(isTeacher)o+=`<button class="gold" style="width:100%;padding:13px" onclick="builder()">+ Create new test</button>`+(/XI|XII/.test(sec||'')?`<button class="gold" style="width:100%;padding:13px;margin-top:8px" onclick="builder(true)">+ Create new DPP</button>`:'');
   if(!ts.length)o+=indOn&&!isTeacher?'<div class="card mut">No individual tests yet.</div>':`<div class="card mut">No ${dppPage?'DPPs':'tests'} in ${isSub(sec)?esc(subj)+' ':'this section '}yet.</div>`;
   ts.forEach((t,i)=>{
-    if(dppPage&&!dppPend(t)&&(!i||dppPend(ts[i-1])))o+='<h2 class="dt-h">Completed</h2>';
-    o+=isTeacher?teacherCard(t):t.dpp?dppCard(t):stuTC(t);
+    if(isTeacher){o+=teacherCard(t);return}
+    const k=stuRank(t);if(k&&(!i||stuRank(ts[i-1])!==k))o+=`<h2 class="dt-h">${k===1?'Completed':'Time over'}</h2>`;
+    o+=workTile(t);
   });
   h(o+lob());
 }
