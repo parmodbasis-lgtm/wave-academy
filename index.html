@@ -176,6 +176,25 @@ img[style*="border-radius:50%"][width="96"],img[style*="border-radius:50%"][widt
 .avk{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:2px solid #fff;color:#fff;font-size:11px;font-style:normal;font-weight:700;line-height:1}.avk.p{background:#15803d}.avk.s{background:#b45309}
 .avw .avk{position:absolute;bottom:-3px}.avw .p{right:-4px}.avw .s{left:-4px}
 .avh{display:flex;align-items:center;gap:14px;margin:14px 0}.avh .av{width:84px;height:84px;font-size:36px}
+/* DPP tiles for students */
+.dt-p{display:block;height:7px;margin-top:8px;border-radius:9px;background:#dbe4f5;overflow:hidden}.dt-p i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#1d6fe8,#16a34a)}
+.dtop b{font-size:18px}.dt-h{margin:20px 2px 12px;font-size:17px}
+#app .dt{position:relative;display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:0!important;text-align:left;background:none!important;color:#0c1330!important;border:0!important;box-shadow:none!important;transition:transform .12s;-webkit-tap-highlight-color:transparent}
+#app :not(.dt)+.dt{margin-top:14px}
+#app .dt:active{transform:translateY(2px) scale(.985)}
+#app .dt:focus-visible{outline:3px solid #f59e0b;outline-offset:2px;border-radius:18px}
+/* dotted line joining the numbers: starts at the first DPP and stops at the last */
+.dt::before{content:'';position:absolute;left:32px;top:-14px;bottom:0;width:5px;background:radial-gradient(circle,#9db7e6 2.3px,transparent 2.7px) 0 0/5px 10px round}:not(.dt)+.dt::before{top:50%}.dt:not(:has(+.dt))::before{bottom:50%}
+.dt-n{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:68px;height:68px;box-sizing:border-box;border:4px solid #fff;border-radius:50%;background:linear-gradient(160deg,#1d6fe8,#0a2a78);box-shadow:0 6px 0 rgba(10,42,120,.35),0 8px 14px rgba(4,25,74,.25);color:#fff;font-size:22px;font-weight:800;line-height:1.05}.dt-n small{font-size:9px;font-weight:700;letter-spacing:1.5px}
+.dt-m{flex:1;min-width:0;padding:12px 66px 12px 14px;background:#fff;border:1px solid #c5d1e8;border-radius:16px;box-shadow:0 3px 10px rgba(4,25,74,.08)}.dt-m>b{display:block;font-size:16px;line-height:1.3;overflow-wrap:anywhere}.dt-d{display:block;margin-top:4px;font-size:13px;font-weight:400;color:#3a4257}
+.dt-a{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:#0b57c4}
+.dt-g,.dt-r{position:absolute;right:11px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.dt-g{width:40px;height:40px;background:linear-gradient(145deg,#1ea34f,#06663a);box-shadow:0 4px 10px rgba(6,102,58,.35)}
+.dt-r{right:8px;width:52px;height:52px;background:radial-gradient(closest-side,#fff 76%,transparent 78%),conic-gradient(#16a34a calc(var(--p)*1%),#dbe4f5 0)}.dt-r i{font-style:normal;font-size:13px;font-weight:800}
+.dt.go .dt-n{background:linear-gradient(160deg,#f59e0b,#b45309)}.dt.go .dt-g{background:linear-gradient(145deg,#f59e0b,#b45309);box-shadow:none}.dt.go .dt-a{color:#a04505}
+.dt.dn .dt-n{background:linear-gradient(160deg,#178a45,#06663a)}.dt.dn .dt-a{color:#06663a}
+.dt.lk .dt-n{background:#64748b}.dt.lk .dt-g{background:#e2e8f0;box-shadow:none}.dt.lk .dt-a{color:#475569}
+@media(prefers-reduced-motion:no-preference){.dt.nw .dt-g{animation:dtp 2.2s ease-in-out infinite}@keyframes dtp{50%{transform:scale(1.09)}}}
 /* Teacher home: classes as small tabs */
 .sgr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .sgr .card.opt{margin:0;padding:10px;gap:9px;min-width:0}
@@ -254,7 +273,7 @@ function wmApply(){let w=document.getElementById('wm');const on=false;
 ['copy','cut','contextmenu','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(!isTeacher&&uid&&!/^(INPUT|TEXTAREA)$/.test((e.target||{}).tagName||''))e.preventDefault()}));
 const barHtml=()=>`<div style="position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:8px 6px;margin:0 -4px 8px;background:rgba(40,12,0,.8);border-bottom:1px solid rgba(255,226,122,.35)"><img src="${SLOGO}" alt="" width="38" height="38" style="border-radius:50%;background:#fff;flex:none"><b style="font-family:Georgia,serif;color:#ffe27a;font-size:17px;white-space:nowrap">The Wave Academy</b></div>`;
 const fitHdr=()=>document.querySelectorAll('.hdrt').forEach(e=>{let f=30;e.style.fontSize=f+'px';while(e.scrollWidth>e.clientWidth&&f>14){f-=1;e.style.fontSize=f+'px'}});
-const VER='23-Dec-K',REFRESH=`Refresh<span class="rfv">Version ${VER}</span>`;
+const VER='23-Dec-L',REFRESH=`Refresh<span class="rfv">Version ${VER}</span>`;
 const fitRoot=()=>{const m=$app.classList,e=document.scrollingElement;m.remove('tight');const over=e.scrollHeight-e.clientHeight;if(uid&&viewKind==='root'&&over>0&&over<=50)m.add('tight')};
 const h=(html)=>{$app.innerHTML=('')+html;window.scrollTo(0,0);fitWT();fitHdr();viewKind=rootNext||'sub';rootNext=null;fitRoot();try{wmApply()}catch(e){}try{const f=document.getElementById('rfb');if(f)f.remove()}catch(e){}if(uid)hideLg()};
 let lastBack=0;
@@ -710,7 +729,7 @@ const lt=ms=>{const d=new Date(ms-new Date(ms).getTimezoneOffset()*60000);return
 function schedOpen(id){
   const t=tests.find(x=>x.id===id);if(!t)return;
   const at=t.publishAt>0?t.publishAt:Math.ceil((Date.now()+36e5)/36e5)*36e5,dl=t.publishAt>0&&t.deadline>at?t.deadline:at+2*36e5;
-  h(`<button class="sec" onclick="home()">← Back</button><h1 style="margin-top:12px">Schedule publish</h1><p class="mut">${esc(t.title)}</p><div class="card"><label class="mut" for="sdt">Publish on (date and time)</label><input type="datetime-local" id="sdt" value="${lt(at)}" onchange="schedShift('sdt','sdl')"><label class="mut" for="sdl">Deadline (date and time)</label><input type="datetime-local" id="sdl" value="${lt(dl)}"><p class="mut" style="margin:8px 0 0">Students can see the test before the publish time, but it stays locked. A countdown appears in the last 2 minutes, and the test opens at the publish time. Students must start before the deadline; the normal test timer still applies.</p></div><div class="row"><button onclick="schedSave('${id}')">Save schedule</button>${t.publishAt>0?`<button class="sec" onclick="schedClear('${id}')">Remove schedule</button>`:''}<button class="sec" onclick="home()">Cancel</button></div>`);
+  h(`<button class="sec" onclick="home()">← Back</button><h1 style="margin-top:12px">Schedule publish</h1><p class="mut">${esc(tName(t))}</p><div class="card"><label class="mut" for="sdt">Publish on (date and time)</label><input type="datetime-local" id="sdt" value="${lt(at)}" onchange="schedShift('sdt','sdl')"><label class="mut" for="sdl">Deadline (date and time)</label><input type="datetime-local" id="sdl" value="${lt(dl)}"><p class="mut" style="margin:8px 0 0">Students can see the test before the publish time, but it stays locked. A countdown appears in the last 2 minutes, and the test opens at the publish time. Students must start before the deadline; the normal test timer still applies.</p></div><div class="row"><button onclick="schedSave('${id}')">Save schedule</button>${t.publishAt>0?`<button class="sec" onclick="schedClear('${id}')">Remove schedule</button>`:''}<button class="sec" onclick="home()">Cancel</button></div>`);
 }
 // Start time moved past the deadline: suggest a deadline 2 hours later
 function schedShift(from,to){
@@ -744,7 +763,7 @@ async function assignOpen(id){
 }
 function drawAssign(){
   const t=asgT;
-  let o=`<button class="sec" onclick="home()">← Back</button><h1 style="margin-top:12px">Assign test</h1><p class="mut">${esc(t.title)} · ${esc(t.section||'')}</p><div class="card"><p style="margin:0">Tick the students who should get this test. They see it under <b>⭐ Assigned to you</b>, from any class, even if the test is not published for everyone, and the deadline does not apply to them.</p></div><input type="text" id="asq" placeholder="Search name or class" oninput="asgFilter()"><p class="mut" id="asn" style="margin:8px 0">${asgSel.size} selected</p>`;
+  let o=`<button class="sec" onclick="home()">← Back</button><h1 style="margin-top:12px">Assign test</h1><p class="mut">${esc(tName(t))} · ${esc(t.section||'')}</p><div class="card"><p style="margin:0">Tick the students who should get this test. They see it under <b>⭐ Assigned to you</b>, from any class, even if the test is not published for everyone, and the deadline does not apply to them.</p></div><input type="text" id="asq" placeholder="Search name or class" oninput="asgFilter()"><p class="mut" id="asn" style="margin:8px 0">${asgSel.size} selected</p>`;
   asgRows.forEach(x=>{o+=`<label class="card asr" data-s="${esc(((x.name||'')+' '+(x.sec||'')+' '+(x.email||'')).toLowerCase())}" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin:6px 0;padding:10px 14px"><input type="checkbox" style="width:22px;height:22px;flex:none" ${asgSel.has(x.id)?'checked':''} onchange="asgTog('${x.id}',this.checked)"><span><b>${esc(x.name||'Student')}</b><br><span class="mut">${esc(x.sec||'–')}</span></span></label>`});
   if(!asgRows.length)o+='<div class="card mut">No students yet.</div>';
   h(o+`<div class="row" style="margin-top:12px"><button onclick="asgSave()">Save assignment</button><button class="sec" onclick="home()">Cancel</button></div>`);
@@ -772,10 +791,10 @@ async function asgSave(){
 }
 function stuTC(t){
   if(locked(t)){const left=opensAt(t)-Date.now(),soon=left<=120000;
-    return `<div class="card cdw" data-id="${t.id}"><div class="row sp"><div><h2>${numTxt(t)?'<span style="color:var(--ac)">'+numTxt(t)+'</span> · ':''}${esc(t.title)}<span class="bdg n">🔒 Upcoming</span></h2><div class="mut">${t.questions.length} questions · ${durMin(t)} min</div>${soon?`<div style="margin-top:8px;font-size:15px">Starts in</div><div class="big cd" data-at="${opensAt(t)}" style="color:var(--ac)">${cdTxt(left)}</div>`:`<div style="margin-top:6px">🕒 ${myRs(t)?'Rescheduled for you. ':''}Opens on ${new Date(opensAt(t)).toLocaleString()}</div><div class="mut">A countdown will appear 2 minutes before the start.</div>`}</div><div class="row"><button disabled style="opacity:.5">Start</button></div></div></div>`}
+    return `<div class="card cdw" data-id="${t.id}"><div class="row sp"><div><h2>${numTxt(t)?'<span style="color:var(--ac)">'+numTxt(t)+'</span> · ':''}${esc(t.dpp?nameDate(t).nm:t.title)}<span class="bdg n">🔒 Upcoming</span></h2><div class="mut">${t.questions.length} questions · ${durMin(t)} min</div>${soon?`<div style="margin-top:8px;font-size:15px">Starts in</div><div class="big cd" data-at="${opensAt(t)}" style="color:var(--ac)">${cdTxt(left)}</div>`:`<div style="margin-top:6px">🕒 ${myRs(t)?'Rescheduled for you. ':''}Opens on ${new Date(opensAt(t)).toLocaleString()}</div><div class="mut">A countdown will appear 2 minutes before the start.</div>`}</div><div class="row"><button disabled style="opacity:.5">Start</button></div></div></div>`}
   const done=mine[t.id],a=att[t.id],all=mineAll[t.id]||[],rt=canRetake(t.id),info=`${t.questions.length} questions · ${durMin(t)} min${dueAt(t)?' · until '+new Date(dueAt(t)).toLocaleString():''}`;
     const pcx=done&&done.total?Math.max(0,Math.round(done.score/done.total*100)):0,bd=rt?'<span class="bdg pz">🔁 Retake</span>':done?`<span class="bdg ${pcx>=60?'ok':pcx>=35?'md':'lo'}">Score ${pcx}%</span>`:a?'<span class="bdg md">⏸ In progress</span>':over(t)?'':'<span class="bdg n">🆕 New</span>';
-    return `<div class="card"><div class="row sp"><div><h2>${numTxt(t)?'<span style="color:var(--ac)">'+numTxt(t)+'</span> · ':''}${esc(t.title)}${bd}</h2><div class="mut">${info}</div>${a&&(!done||rt)?`<div class="mut">⏸ Paused · ${clk(a.remaining)} left</div>`:''}${all.length>1?`<div class="mut" style="margin-top:4px">${all.map((r,i)=>'Attempt '+(i+1)+': '+r.score+'/'+r.total).join(' · ')}</div>`:''}${rt?`<div style="margin-top:4px;color:var(--ac)">🔁 Your teacher has reassigned this test</div>`:''}</div>
+    return `<div class="card"><div class="row sp"><div><h2>${numTxt(t)?'<span style="color:var(--ac)">'+numTxt(t)+'</span> · ':''}${esc(t.dpp?nameDate(t).nm:t.title)}${bd}</h2><div class="mut">${info}</div>${a&&(!done||rt)?`<div class="mut">⏸ Paused · ${clk(a.remaining)} left</div>`:''}${all.length>1?`<div class="mut" style="margin-top:4px">${all.map((r,i)=>'Attempt '+(i+1)+': '+r.score+'/'+r.total).join(' · ')}</div>`:''}${rt?`<div style="margin-top:4px;color:var(--ac)">🔁 Your teacher has reassigned this test</div>`:''}</div>
     <div class="row">${done?`<b>${done.score}/${done.total}</b>${all.length>1?all.map((r,i)=>`<button onclick="showReview('${t.id}','',${i})">Attempt ${i+1}</button>`).join(''):''}${rt?`<button onclick="start('${t.id}')">${a?'Resume':'🔁 Retake'}</button>`:''}`:(a?`<button onclick="start('${t.id}')">Resume</button>`:(over(t)?`<b style="color:var(--bad)">Time Over!!!</b>`:`<button onclick="start('${t.id}')">Start</button>`))}</div>${done&&all.length<=1?`<button onclick="showReview('${t.id}')" style="width:100%;margin-top:10px">📖 View answers</button>`:''}</div></div>`;
 }
 const expiredCard=()=>`<div class="card" style="border-color:#e0aa00"><h2 style="margin:0">Your access has ended</h2><p class="mut" style="margin:6px 0 10px">Your access ended on ${dppDate(myExpires)}. You can still view your past test results. Contact us to renew your access.</p><button onclick="window.open('https://wa.me/919999715042?text='+encodeURIComponent('Hello, I want to renew my Wave Academy access'),'_blank')">📞 Contact us</button></div>`;
@@ -787,11 +806,25 @@ async function saveAccess(id){
   const expires=v?new Date(v+'T23:59:59').getTime():0;
   try{await db.collection('users').doc(id).update({expires,acc});m.style.color='var(--ok)';m.textContent='Saved.'}catch(e){m.style.color='var(--bad)';m.textContent='Could not save: '+(e.message||e)}
 }
-const dppCard=t=>{const done=mine[t.id],a=att[t.id];return `<div class="card"><h2 style="margin:0">${esc(t.title)}</h2><div class="mut" style="margin-top:6px">Topic : ${esc(t.concept||'-')}</div><div class="mut">Date : ${dppDate(t.dday)}</div><div class="mut">No. of Questions : ${String(t.questions.length).padStart(2,'0')}</div>${done?`<div style="margin-top:6px"><b>Score : ${done.score}/${done.total}</b></div>`:''}<div class="row" style="margin-top:10px">${done?`<button onclick="showReview('${t.id}')">📖 View answers</button>`:`<button onclick="start('${t.id}')">${a?'Resume':'Start'}</button>`}</div></div>`};
+// Student's DPP tile: the whole tile is the button. New, in progress (how many answered), finished (score ring) or not open yet
+const dppPend=t=>!mine[t.id]||canRetake(t.id);
+function dppCard(t){
+  const id=t.id,done=mine[id],pend=dppPend(t),a=att[id],n=t.questions.length,lk=locked(t);
+  const an=pend&&a?(a.answers||[]).filter(x=>x>=0).length:0,pc=done&&done.total?Math.max(0,Math.round(done.score/done.total*100)):0;
+  const st=lk?'lk':!pend?'dn':a?'go':'nw',act={lk:'Locked',dn:'View answers',go:'Resume',nw:done?'Retake':'Start'}[st];
+  const sub=lk?'Opens '+shWhen(opensAt(t)):st==='go'?an+' of '+n+' answered':[t.dday?dppDate(t.dday):'',n+' question'+(n===1?'':'s')].filter(Boolean).join(' · ');
+  const fn=lk?`toast('This DPP has not opened yet')`:pend?`start('${id}')`:`showReview('${id}')`;
+  return `<button class="dt ${st}" onclick="${fn}"><span class="dt-n"><small>DPP</small>${t.num>0?String(t.num).padStart(2,'0'):'–'}</span><span class="dt-m"><b>${esc((t.concept||'').trim()||t.title)}</b><span class="dt-d">${sub}</span>${st==='go'?`<span class="dt-p"><i style="width:${Math.round(an/n*100)}%"></i></span>`:''}<span class="dt-a">${act}</span></span>${st==='dn'?`<span class="dt-r" style="--p:${pc}"><i>${done.score}/${done.total}</i></span>`:`<span class="dt-g" aria-hidden="true">${lk?'🔒':TI.play}</span>`}</button>`;
+}
+// Top of the DPP page: how many are still to do
+function dppTop(L){
+  const n=L.filter(dppPend).length,k=L.length;
+  return `<div class="card dtop"><div class="row sp"><b>📘 Pending DPP : ${n}</b><span class="mut">${k-n} of ${k} done</span></div><span class="dt-p"><i style="width:${k?Math.round((k-n)/k*100):0}%"></i></span></div>`;
+}
 const disSet=()=>{try{return JSON.parse(localStorage.getItem('wa_dis')||'[]')}catch(e){return []}};
 function disNote(id){try{const a=disSet();a.push(id);localStorage.setItem('wa_dis',JSON.stringify(a.slice(-50)))}catch(e){}home()}
 const noteKey=t=>{const r=myRs(t);return r?t.id+':'+r.from:t.id};
-const noteBox=()=>{if(isTeacher)return '';const dis=disSet();return tests.filter(t=>(myRs(t)||t.publishAt>0&&pubNow(t))&&!locked(t)&&!mine[t.id]&&!over(t)&&!dis.includes(noteKey(t))).map(t=>`<div class="card" style="border-color:#e0aa00"><div class="row sp" style="flex-wrap:nowrap"><div><b>📣 ${myRs(t)?'Test rescheduled for you':'New test available'}</b><div>${esc(t.title)}</div><div class="mut">${dueAt(t)?'Open until '+new Date(dueAt(t)).toLocaleString():''}</div></div><div style="display:flex;gap:6px;flex-shrink:0"><button onclick="start('${t.id}')">Start</button><button class="sec" onclick="disNote('${noteKey(t)}')">✕</button></div></div></div>`).join('')};
+const noteBox=()=>{if(isTeacher)return '';const dis=disSet();return tests.filter(t=>(myRs(t)||t.publishAt>0&&pubNow(t))&&!locked(t)&&!mine[t.id]&&!over(t)&&!dis.includes(noteKey(t))).map(t=>`<div class="card" style="border-color:#e0aa00"><div class="row sp" style="flex-wrap:nowrap"><div><b>📣 ${myRs(t)?'Test rescheduled for you':'New test available'}</b><div>${esc(tName(t))}</div><div class="mut">${dueAt(t)?'Open until '+new Date(dueAt(t)).toLocaleString():''}</div></div><div style="display:flex;gap:6px;flex-shrink:0"><button onclick="start('${t.id}')">Start</button><button class="sec" onclick="disNote('${noteKey(t)}')">✕</button></div></div></div>`).join('')};
 const asgBox=()=>{const L=isTeacher?[]:tests.filter(excl);return L.length?`<h2 style="margin:14px 0 0">⭐ Assigned to you</h2><p class="mut" style="margin:2px 0 0">Your teacher gave you these tests.</p>`+L.map(stuTC).join(''):''};
 function stuCard(sc){
   if(isTeacher)return '';
@@ -880,6 +913,7 @@ const TI=(()=>{const s=(w,b,x='')=>`<svg width="${w}" height="${w}" viewBox="0 0
   pause:s(34,'<circle cx="12" cy="12" r="12" fill="#f57c00"/><path d="M9 8v8M15 8v8" stroke="#fff" stroke-width="3"/>'),
   lock:s(34,'<circle cx="12" cy="12" r="12" fill="#0a7a37"/><rect x="7" y="11" width="10" height="7" rx="1.5" fill="#fff"/><path d="M9 11V9a3 3 0 0 1 6 0v2" stroke="#fff" stroke-width="1.8"/>'),
   bars:s(28,'<g fill="#dcfce7"><rect x="2" y="14" width="5" height="8" rx="1"/><rect x="9.5" y="8.5" width="5" height="13.5" rx="1"/><rect x="17" y="2" width="5" height="20" rx="1"/></g>'),
+  play:s(22,'<path d="M8 5.5v13l10.5-6.5z" fill="#fff" stroke="#fff" stroke-width="2"/>'),
   go:s(24,'<path d="M4 12h16M13 5l7 7-7 7" stroke="#fff" stroke-width="2.4"/>',' class="ar"')}})();
 const tcClose=()=>document.querySelectorAll('.tc-m.on').forEach(m=>{m.classList.remove('on');m.previousElementSibling.setAttribute('aria-expanded','false')});
 function tcMenu(b){const m=b.nextElementSibling,open=m.classList.contains('on');tcClose();if(!open){m.classList.add('on');b.setAttribute('aria-expanded','true')}}
@@ -890,6 +924,8 @@ function nameDate(t){
   const m=t.dpp?null:nm.match(/^(.*\S)\s*\(\s*(\d{1,2}(?:\s+[A-Za-z]{3,9}\.?,?\s+|[\/.-]\d{1,2}[\/.-])\d{2,4})\s*\)\s*$/);
   return m?{nm:m[1],dt:m[2]}:{nm,dt:''};
 }
+// Full name of a test or DPP. A DPP goes by its automatic number and topic, the same for teacher and students
+const tName=t=>t.dpp?[numTxt(t),(t.concept||'').trim()].filter(Boolean).join(' · ')||t.title||'':t.title||'';
 function teacherCard(t){
   const id=t.id,pub=pubNow(t),sch=!pub&&t.publishAt>0,dr=!pub&&!sch,nA=(t.assigned||[]).length,nI=(t.indiv||[]).length;
   const tm=ms=>new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:true}).toUpperCase();
@@ -929,9 +965,11 @@ function home(){normMine();wmOn=false;liveStop();
     return h(o+`<button class="gold" style="width:100%;padding:13px;margin-top:6px" onclick="indAdm=true;indList=null;home()">👤 Individual classes</button><button class="gold" style="width:100%;padding:13px;margin-top:8px" onclick="pdAdm=true;pdList=null;home()">🕒 Pending approvals</button><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px"><button class="bg" onclick="allStudents()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px">All students</button><button class="bg" onclick="logout()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px">Logout</button><button onclick="hardRefresh()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px;background:linear-gradient(145deg,#2f7cf6,#1748b8);color:#fff;border:1px solid #0d3a9a;border-radius:14px;font-weight:700;box-shadow:0 4px 12px rgba(23,72,184,.45)">${REFRESH}</button></div>`);
   }
   const tb=(k,l)=>`<button class="gold ${stab===k?'on':''}" style="padding:12px 2px;min-width:0;white-space:nowrap;font-size:${isVidSec(sec)&&isTeacher?11:14}px" onclick="setTab('${k}')">${l}</button>`;
+  const ts=sortT(indOn?tests.filter(t=>isInd(t)):tests.filter(t=>(t.section||'Other')===sec&&(isTeacher||!isInd(t)||regAsg(t))&&(!isSub(sec)||(t.subject||'Science')===subj)&&(isTeacher||!excl(t))&&(!dppOn()||(dppMode==='dpp')===!!t.dpp)&&(isTeacher||(t.dpp?myAcc.dpp!==false:myAcc.tests!==false))&&(!(isTeacher&&isVidSec(sec))||(stab==='dpp')===!!t.dpp)));
+  const dppPage=!isTeacher&&dppOn()&&dppMode==='dpp'&&!indOn;
   let o=isTeacher?`<div class="row" style="margin:12px 0 10px;flex-wrap:nowrap;align-items:center;gap:12px"><img src="${LOGO}" alt="" width="62" height="62" style="border-radius:50%;flex:none;box-shadow:0 3px 8px rgba(0,0,0,.5)"><h2 style="margin:0;min-width:0;flex:1;font-size:min(28.8px,6vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sec)}</h2><button onclick="stab=stab==='stu'?'tests':'stu';home()" aria-label="Students" style="flex:none;width:51px;height:51px;border-radius:50%;padding:0;margin:0 0 0 auto;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#7f9fff,#2f54c9 55%,#0d1f5c);border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45)"><svg width="29" height="29" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="#ffffff"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6z" fill="#ffffff"/><circle cx="17" cy="9" r="2.8" fill="#ffffff"/><path d="M16 14.2c3.2 0 5.5 1.9 5.5 5.3h-4.2" fill="#ffffff"/></svg></button><button onclick="sec=null;home()" aria-label="Home" style="flex:none;width:51px;height:51px;border-radius:50%;padding:0;margin:0 0 0 12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#7f9fff,#2f54c9 55%,#0d1f5c);border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45)"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" fill="#ffffff"/></svg></button></div>`:(dppOn()&&dppMode?hd:hd+banner());
   if(isTeacher){if(isVidSec(sec)){if(stab==='menu')return h(o+xiMenu());if(['tests','dpp'].includes(stab))o+=xiBack();}}
-  else{const one=mySecs().length<2;o+=noteBox()+expiryNote()+stuCard(sec)+asgBox()+(!indOn&&tests.some(isInd)?indCard():'')+(one?'':`<button onclick="stuOpen=false;dppMode=null;indOn=false;home()">← Back</button>`)+`${one?'':`<h2 style="margin:10px 0 0;display:flex;align-items:center">${sic(sec)}${esc(sec)}</h2>`}${dppOn()&&dppMode?'':`<div class="row sp" style="margin:12px 2px 0;flex-wrap:nowrap"><b style="white-space:nowrap">Class: ${esc(myClass)}</b><b style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right">${esc(myName&&!/@/.test(myName)?myName:'Student')}</b></div>`}`}
+  else{const one=mySecs().length<2;o+=noteBox()+expiryNote()+(dppPage?dppTop(ts):stuCard(sec))+asgBox()+(!indOn&&tests.some(isInd)?indCard():'')+(one?'':`<button onclick="stuOpen=false;dppMode=null;indOn=false;home()">← Back</button>`)+`${one?'':`<h2 style="margin:10px 0 0;display:flex;align-items:center">${sic(sec)}${esc(sec)}</h2>`}${dppOn()&&dppMode?'':`<div class="row sp" style="margin:12px 2px 0;flex-wrap:nowrap"><b style="white-space:nowrap">Class: ${esc(myClass)}</b><b style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right">${esc(myName&&!/@/.test(myName)?myName:'Student')}</b></div>`}`}
   if(isTeacher&&stab==='stu')return sectionStudents(o);
   if(isTeacher&&stab==='vid'&&isVidSec(sec))return lecAdminIn(o);
   if(isTeacher&&stab==='fm'&&isVidSec(sec))return fmAdminIn(o);
@@ -941,9 +979,9 @@ function home(){normMine();wmOn=false;liveStop();
   o+=indOn&&!isTeacher?`<button class="sec" style="margin-bottom:8px" onclick="indOn=false;home()">← Back</button><h2 style="margin:6px 0 4px">👤 Individual Class</h2><p class="mut" style="margin:0 0 8px">Tests and DPPs your teacher set for you privately.</p>`:(dppOn()?'<button class="sec" style="margin-bottom:8px" onclick="dppMode=null;indOn=false;home()">← Back</button>':'')+subTabs();
   if(isTeacher&&isVidSec(sec))o+=stab==='dpp'?`<button class="gold" style="width:100%;padding:13px" onclick="builder(true)">+ Create new DPP</button>`:`<button class="gold" style="width:100%;padding:13px" onclick="builder()">+ Create new test</button>`;
   else if(isTeacher)o+=`<button class="gold" style="width:100%;padding:13px" onclick="builder()">+ Create new test</button>`+(/XI|XII/.test(sec||'')?`<button class="gold" style="width:100%;padding:13px;margin-top:8px" onclick="builder(true)">+ Create new DPP</button>`:'');
-  const ts=sortT(indOn?tests.filter(t=>isInd(t)):tests.filter(t=>(t.section||'Other')===sec&&(isTeacher||!isInd(t)||regAsg(t))&&(!isSub(sec)||(t.subject||'Science')===subj)&&(isTeacher||!excl(t))&&(!dppOn()||(dppMode==='dpp')===!!t.dpp)&&(isTeacher||(t.dpp?myAcc.dpp!==false:myAcc.tests!==false))&&(!(isTeacher&&isVidSec(sec))||(stab==='dpp')===!!t.dpp)));
-  if(!ts.length)o+=indOn&&!isTeacher?'<div class="card mut">No individual tests yet.</div>':`<div class="card mut">No tests in ${isSub(sec)?esc(subj)+' ':'this section '}yet.</div>`;
-  ts.forEach(t=>{
+  if(!ts.length)o+=indOn&&!isTeacher?'<div class="card mut">No individual tests yet.</div>':`<div class="card mut">No ${dppPage?'DPPs':'tests'} in ${isSub(sec)?esc(subj)+' ':'this section '}yet.</div>`;
+  ts.forEach((t,i)=>{
+    if(dppPage&&!dppPend(t)&&(!i||dppPend(ts[i-1])))o+='<h2 class="dt-h">Completed</h2>';
     o+=isTeacher?teacherCard(t):t.dpp?dppCard(t):stuTC(t);
   });
   h(o+lob());
@@ -1496,7 +1534,7 @@ async function stuDetail(id){
     const secsOf=[s.sec].concat(Array.isArray(s.extra)?s.extra:[]),ts=tests.filter(t=>secsOf.includes(t.section)&&pubNow(t)),tk=ts.filter(t=>res[t.id]);
     const avg=tk.length?Math.round(tk.reduce((q,t)=>q+res[t.id].score/res[t.id].total*100,0)/tk.length):0;
     let o=`<button class="sec" onclick="stuBack()">← Back</button><div class="avh">${avatar(id,s)}<div style="min-width:0"><h1 style="margin:0">${esc(s.name)}</h1><p class="mut" style="margin:2px 0 8px;overflow-wrap:anywhere">${esc(s.email)} · ${esc(s.sec||'No class yet')}</p><div class="row"><button class="sec" onclick="photoPick('${id}')">📷 ${isPhoto(s.photo)?'Change photo':'Add photo'}</button>${isPhoto(s.photo)?`<button class="sec" onclick="photoSave('${id}','')">Remove</button>`:''}</div></div></div><div class="row" style="gap:10px;flex-wrap:nowrap">${box(tk.length+'/'+ts.length,'Tests taken')}${box(avg+'%','Average')}</div><div class="card"><label class="mut">Move to class</label><select onchange="moveStu('${id}',this.value)">${Object.values(CLS).includes(s.sec)?'':'<option value="" disabled selected>Choose class</option>'}${Object.keys(CLS).map(c=>`<option ${CLS[c]===s.sec?'selected':''}>${c}</option>`).join('')}</select></div><div class="card"><label class="mut">Student name</label><input type="text" id="sn" value="${esc(s.name||'')}" placeholder="Full name"><button class="sec" style="margin-top:8px" onclick="saveName('${id}')">Save name</button></div>${accessCard(id,s)}${statCard(id,s)}${extraCard(id,s)}${isVidSec(s.sec)?accCard(id,ad&&ad.exists?ad.data():{}):''}<div class="card"><label class="mut">Password</label><button class="sec" onclick="sendReset('${esc(s.email)}')">Send password reset email</button><p id="rsm" class="mut" style="margin:6px 0 0"></p></div>`;
-    ts.forEach(t=>{const x=res[t.id],L=alls[t.id]||[],pend=x&&(rta[t.id]||1)>genOf(x);o+=`<div class="card"><div class="row sp"><b>${esc(t.title)}${L.length>1?' · Attempt '+L.length:''}</b><span>${x?x.score+'/'+x.total:'<span style="color:var(--bad)">Not attempted</span>'}</span></div>${x?`<div class="mut">${new Date(x.at).toLocaleString()}</div>${L.length>1?`<div class="mut">${L.map((r,i)=>'Attempt '+(i+1)+': '+r.score+'/'+r.total).join(' · ')}</div>`:''}${bar(Math.round(x.score/x.total*100))}${timeChips(t,x)}<div style="margin-top:8px">${pend?`<span style="color:var(--ac)">🔁 Reassigned – waiting</span> <button class="sec" onclick="reassignSt('${t.id}','${id}',${genOf(x)},false)">Cancel</button>`:`<button class="sec" onclick="reassignSt('${t.id}','${id}',${genOf(x)},true)">🔁 Reassign test</button>`}</div>`:''}</div>`});
+    ts.forEach(t=>{const x=res[t.id],L=alls[t.id]||[],pend=x&&(rta[t.id]||1)>genOf(x);o+=`<div class="card"><div class="row sp"><b>${esc(tName(t))}${L.length>1?' · Attempt '+L.length:''}</b><span>${x?x.score+'/'+x.total:'<span style="color:var(--bad)">Not attempted</span>'}</span></div>${x?`<div class="mut">${new Date(x.at).toLocaleString()}</div>${L.length>1?`<div class="mut">${L.map((r,i)=>'Attempt '+(i+1)+': '+r.score+'/'+r.total).join(' · ')}</div>`:''}${bar(Math.round(x.score/x.total*100))}${timeChips(t,x)}<div style="margin-top:8px">${pend?`<span style="color:var(--ac)">🔁 Reassigned – waiting</span> <button class="sec" onclick="reassignSt('${t.id}','${id}',${genOf(x)},false)">Cancel</button>`:`<button class="sec" onclick="reassignSt('${t.id}','${id}',${genOf(x)},true)">🔁 Reassign test</button>`}</div>`:''}</div>`});
     if(stuAll){o+=`<div class="card"><h2 style="margin-top:0">Delete student</h2><p class="mut" style="margin:0 0 8px">Removes the student and all their results permanently.</p><button class="del" onclick="userDel('${id}')">Delete student</button></div>`;rootNext='stu'}
     h(o);
   }catch(e){h('<div class="card">Could not load: '+esc(e.message||e)+'</div><button onclick="stuBack()">Back</button>')}
@@ -2019,7 +2057,7 @@ async function saveTest(pub){
 function editDl(id){
   const t=tests.find(x=>x.id===id);if(!t)return;
   const v=t.deadline?new Date(t.deadline-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16):'';
-  h(`<h1>${esc(t.title)}</h1><div class="card"><h2>Change deadline</h2><p class="mut">${t.deadline?'Currently until '+new Date(t.deadline).toLocaleString()+(over(t)?' (expired)':''):'Currently no deadline.'}</p>
+  h(`<h1>${esc(tName(t))}</h1><div class="card"><h2>Change deadline</h2><p class="mut">${t.deadline?'Currently until '+new Date(t.deadline).toLocaleString()+(over(t)?' (expired)':''):'Currently no deadline.'}</p>
   <input type="datetime-local" id="ed" value="${v}" style="width:100%;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);margin:4px 0"><br><br>
   <div class="row"><button onclick="saveDl('${id}',false)">Save</button><button class="sec" onclick="saveDl('${id}',true)">Remove deadline</button><button class="sec" onclick="home()">Cancel</button></div></div>`);
 }
@@ -2031,7 +2069,7 @@ async function saveDl(id,clear){
 }
 function confirmDel(id){
   const t=tests.find(x=>x.id===id);if(!t)return;
-  h(`<h1>Delete test?</h1><div class="card"><h2>${esc(t.title)}</h2><p>Are you sure you want to delete this test? All student results for it will also be removed. This cannot be undone.</p><div class="row"><button style="background:var(--bad)" onclick="delTest('${id}')">Yes, delete</button><button class="sec" onclick="home()">Cancel</button></div></div>`);
+  h(`<h1>Delete test?</h1><div class="card"><h2>${esc(tName(t))}</h2><p>Are you sure you want to delete this test? All student results for it will also be removed. This cannot be undone.</p><div class="row"><button style="background:var(--bad)" onclick="delTest('${id}')">Yes, delete</button><button class="sec" onclick="home()">Cancel</button></div></div>`);
 }
 async function delTest(id){
   try{
@@ -2058,7 +2096,7 @@ const durMin=t=>t.mins||Math.max(1,Math.round((t.secs||30)*t.questions.length/60
 function start(id){
   const t=tests.find(x=>x.id===id);if(!t)return;if(locked(t))return toast('This test has not started yet');if(mine[id]&&!canRetake(id))return home();
   const a=att[id];if(over(t)&&!a&&!canRetake(id))return timeOver();
-  h(`<h1>${esc(t.title)}</h1><div class="card"><p>${t.questions.length} questions · ${t.dpp?'<b>No time limit</b>':'<b>'+durMin(t)+' minutes</b> in total'}.</p><ul style="padding-left:18px;line-height:1.7">${hasNeg(t)&&!t.dpp?'<li><b>Marking: +4 for each correct answer, −1 for each wrong answer, 0 for unattempted questions.</b> Total marks: '+4*t.questions.length+'.</li>':''}<li>You can skip a question and come back to it later.</li><li>Correct answers are shown only after you submit.</li><li>If the app closes or the phone switches off, your timer stops and continues from the same point when you open the test again.</li></ul>${a?`<p><b>You have ${clk(a.remaining)} left.</b></p>`:''}<button onclick="begin('${id}')">${a?'Resume test':'Begin'}</button> <button class="sec" onclick="home()">Back</button></div>`);
+  h(`<h1>${esc(tName(t))}</h1><div class="card"><p>${t.questions.length} questions · ${t.dpp?'<b>No time limit</b>':'<b>'+durMin(t)+' minutes</b> in total'}.</p><ul style="padding-left:18px;line-height:1.7">${hasNeg(t)&&!t.dpp?'<li><b>Marking: +4 for each correct answer, −1 for each wrong answer, 0 for unattempted questions.</b> Total marks: '+4*t.questions.length+'.</li>':''}<li>You can skip a question and come back to it later.</li><li>Correct answers are shown only after you submit.</li><li>If the app closes or the phone switches off, your timer stops and continues from the same point when you open the test again.</li></ul>${a?`<p><b>You have ${clk(a.remaining)} left.</b></p>`:''}<button onclick="begin('${id}')">${a?'Resume test':'Begin'}</button> <button class="sec" onclick="home()">Back</button></div>`);
 }
 function begin(id){
   const t=tests.find(x=>x.id===id);if(!t)return;if(locked(t))return home();
@@ -2098,7 +2136,7 @@ async function autoLeft(){
   if(!ids.length)return;leftBusy=true;
   for(const id of ids){const t=tests.find(x=>x.id===id),a=att[id],n=t.questions.length,ans=a.answers&&a.answers.length===n?a.answers:new Array(n).fill(-1);
     const rec=buildRec(t,ans,(a.times||[]).map(v=>Math.round(v/1000)),a.left);if(a.startedAt)rec.startedAt=a.startedAt;
-    try{await saveRec(rec);toast('Your test "'+t.title+'" was submitted because you left the app.')}catch(e){}}
+    try{await saveRec(rec);toast('Your test "'+tName(t)+'" was submitted because you left the app.')}catch(e){}}
   leftBusy=false;
   const y=window.scrollY;home();window.scrollTo(0,y);
 }
@@ -2122,7 +2160,7 @@ function drawTest(){
   if(cur.screen==='c')return drawConfirm();
   const {t,ans,i}=cur,q=t.questions[i],n=t.questions.length,last=i===n-1;
   const nav=t.questions.map((_,k)=>`<button id="nv${k}" class="nv ${k===i?'cu':''} ${ans[k]>=0?'dn':''}" onclick="goQ(${k})">${k+1}</button>`).join('');
-  let o=`<div class="timer" id="tm"></div><div class="row sp" style="margin:8px 0"><b>${esc(t.title)}</b><span class="mut" id="cnt">${ans.filter(a=>a>=0).length}/${n} answered</span></div><div class="nvbar">${nav}</div><div class="mut" style="margin:8px 0 4px;font-size:13px">Filled = answered · Tap any number to jump to that question</div><div class="mut" style="margin:6px 0 4px">Question ${i+1} of ${n}</div><div class="card"><b>${fmt(q.q)}</b>${imgQ(q)}`;
+  let o=`<div class="timer" id="tm"></div><div class="row sp" style="margin:8px 0"><b>${esc(tName(t))}</b><span class="mut" id="cnt">${ans.filter(a=>a>=0).length}/${n} answered</span></div><div class="nvbar">${nav}</div><div class="mut" style="margin:8px 0 4px;font-size:13px">Filled = answered · Tap any number to jump to that question</div><div class="mut" style="margin:6px 0 4px">Question ${i+1} of ${n}</div><div class="card"><b>${fmt(q.q)}</b>${imgQ(q)}`;
   q.options.forEach((op,j)=>o+=`<div class="opt ${ans[i]===j?'sel':''}" id="op${j}" onclick="pick(${j})">${optHtml(q,j)}</div>`);
   o+=`<button class="del" id="clr" style="${ans[i]>=0?'':'display:none'}" onclick="pick(-1)">Clear my answer</button></div>`;
   o+=`<div class="row" style="margin-top:6px">${i===0?'':`<button class="sec" onclick="goQ(${i-1})">← Previous</button>`}${last?`<button id="nx" onclick="askSubmit()">Finish &amp; submit</button>`:`<button id="nx" onclick="goQ(${i+1})">Next →</button>`}</div>`;
@@ -2267,7 +2305,7 @@ async function paperPdf(id,key){
     q.options.forEach((op,j)=>o+=`<div>${'abcd'[j]}) ${optHtml(q,j)}${key&&q.answer===j?' <span style="color:#15803d;font-weight:700">&#10004;</span>':''}</div>`);
     return o+`</div>${key?'':'<div class="pp-a">Answer:</div>'}</div>`;
   };
-  const hdr=`<div class="hd"><h1>The Wave Academy</h1><div class="sb">${cn?'Class '+(RN[cn]||cn)+' _ ':''}${X(sub)}</div><div class="sb">Topic: ${X(t.title||'')}</div><img src="${WLOGO}" alt=""></div><div class="rl"></div>`;
+  const hdr=`<div class="hd"><h1>The Wave Academy</h1><div class="sb">${cn?'Class '+(RN[cn]||cn)+' _ ':''}${X(sub)}</div><div class="sb">Topic: ${X(tName(t))}</div><img src="${WLOGO}" alt=""></div><div class="rl"></div>`;
   const qs=t.questions;
   const pageHtml=(start,list,pno,numbered)=>`<div class="pp-page"><div class="pp-wm">THE WAVE ACADEMY</div>${hdr}<div class="cl">${list.map((q,i)=>qHtml(q,start+i+1)).join('')}</div><div class="pp-ft"><span>By Parmod Kumar</span><span>&#9742; 9999715042</span></div><div class="pp-pg">Page ${pno}</div></div>`;
   // measure offscreen: does this many questions fit in the two columns of one page?
@@ -2317,7 +2355,7 @@ function buildPages(t,key,pp){
   const cn=R[t.section]||'',sub=isSub(t.section)?(t.subject||'Science'):'Physics';
   const X=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;');
   const qHtml=(q,i)=>{let o=`<div class="pp-q"><div class="pp-n">Q${i}.</div><div>${fmt(q.q)}</div>${imgQ(q)}<div class="pp-o">`;q.options.forEach((op,j)=>o+=`<div>${'abcd'[j]}) ${optHtml(q,j)}</div>`);return o+`</div><div class="pp-a">Answer:</div></div>`};
-  const hdr=`<div class="hd"><h1>The Wave Academy</h1><div class="sb">${cn?'Class '+(RN[cn]||cn)+' _ ':''}${X(sub)}</div><div class="sb">Topic: ${X(t.title||'')}</div><img src="${WLOGO}" alt=""></div><div class="rl"></div>`;
+  const hdr=`<div class="hd"><h1>The Wave Academy</h1><div class="sb">${cn?'Class '+(RN[cn]||cn)+' _ ':''}${X(sub)}</div><div class="sb">Topic: ${X(tName(t))}</div><img src="${WLOGO}" alt=""></div><div class="rl"></div>`;
   const qs=t.questions;
   const pageHtml=(start,list,pno)=>`<div class="pp-page"><div class="pp-wm">THE WAVE ACADEMY</div>${hdr}<div class="cl">${list.map((q,i)=>qHtml(q,start+i+1)).join('')}</div><div class="pp-ft"><span>By Parmod Kumar</span><span>&#9742; 9999715042</span></div><div class="pp-pg">Page ${pno}</div></div>`;
   pp.className='go';
@@ -2376,7 +2414,7 @@ function drawResults(){
   done.sort((a,b)=>b.res.score-a.res.score||(a.name||'').localeCompare(b.name||''));
   no.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
   const avg=done.length?(done.reduce((s,x)=>s+x.res.score,0)/done.length).toFixed(1):'–';
-  let o=`<button class="sec" onclick="home()">← Back</button><h1 style="margin-top:12px">${esc(t.title)}</h1><p class="mut">${esc(t.section||'')}${isSub(t.section)?' · '+esc(t.subject||'Science'):''} · ${t.questions.length} questions · ${durMin(t)} min</p>
+  let o=`<button class="sec" onclick="home()">← Back</button><h1 style="margin-top:12px">${esc(tName(t))}</h1><p class="mut">${esc(t.section||'')}${isSub(t.section)?' · '+esc(t.subject||'Science'):''} · ${t.questions.length} questions · ${durMin(t)} min</p>
   <div class="row" style="margin:8px 0"><button class="sec" onclick="editTest('${t.id}')">✏️ Edit test</button><button class="sec" onclick="paperPdf('${t.id}',false)">📄 Question paper PDF</button><button class="sec" onclick="paperPdf('${t.id}',true)">📄 PDF with answer key</button><button class="sec" id="shr" onclick="shareResult()">📷 Share result as JPG</button></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="gbox"><div class="big">${done.length}</div><div class="l">Attempted</div></div><div class="gbox"><div class="big">${no.length}</div><div class="l">Not attempted</div></div><div class="gbox"><div class="big">${avg}</div><div class="l">Average score</div></div></div>
   <div id="liveBox"></div>
   <p class="mut" style="margin:14px 0 4px"><span style="color:#1d4ed8">●</span> Blue = attempted (tap for test analysis) &nbsp; <span style="color:#8b0000">●</span> Dark red = not attempted</p><div>`;
@@ -2510,7 +2548,7 @@ async function shareResult(){
     const d=new Date(startOf(t)||Date.now()),ds=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
     const cls=(t.section||'')+(isSub(t.section)?' · '+(t.subject||'Science'):'');
     const mx=rows.reduce((m,r)=>Math.max(m,r.total),0);
-    const c=await resultCanvas({title:t.title||'Test',cls,date:ds,maxm:mx,rows,absent,logo:im});
+    const c=await resultCanvas({title:tName(t)||'Test',cls,date:ds,maxm:mx,rows,absent,logo:im});
     const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92));
     const nm=(t.title||'result').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_').slice(0,40)||'result';
     const f=new File([blob],'Result_'+nm+'.jpg',{type:'image/jpeg'});
@@ -2609,7 +2647,7 @@ function analysis(u,k){
   const done=rcache.rows.filter(r=>r.res),rank=1+done.filter(r=>r.uid!==u&&r.res.score>res.score).length;
   const avg=(done.reduce((s,r)=>s+r.res.score,0)/done.length).toFixed(1),tot=tm.reduce((a,b)=>a+(b||0),0);
   const slow=tm.map((v,i)=>({v:v||0,i})).sort((a,b)=>b.v-a.v).slice(0,3).filter(z=>z.v>0);
-  let o=`<button class="sec" onclick="drawResults()">← All students</button><h1 style="margin-top:12px">${esc(x.name)}</h1><p class="mut">${esc(x.mobile||'')} · ${esc(t.title)}${x.all.length>1?' · Attempt '+(k+1):''}</p>
+  let o=`<button class="sec" onclick="drawResults()">← All students</button><h1 style="margin-top:12px">${esc(x.name)}</h1><p class="mut">${esc(x.mobile||'')} · ${esc(tName(t))}${x.all.length>1?' · Attempt '+(k+1):''}</p>
   ${x.all.length>1?`<div class="row" style="margin-bottom:8px">${x.all.map((r,i)=>`<button class="${i===k?'':'sec'}" onclick="analysis('${u}',${i})">Attempt ${i+1} · ${r.score}/${r.total}</button>`).join('')}</div>`:''}
   <div class="card">${x.allowed>genOf(x.res)?`<span style="color:var(--ac)">🔁 Reassigned – waiting for the student to attempt again.</span> <button class="sec" onclick="unassign('${u}')">Cancel</button>`:`<button onclick="reassign('${u}')">🔁 Reassign test</button><div class="mut" style="margin-top:6px">The new result will replace the old one.</div>`}</div>
   <div class="row" style="gap:10px;flex-wrap:nowrap">${box(res.score+'/'+res.total,t.dpp?'Correct answers':'Score')}${t.dpp?'':box(Math.round(res.score/res.total*100)+'%','Percentage')}${box('#'+rank+' / '+done.length,'Rank')}</div>
@@ -2707,7 +2745,7 @@ function progress(){normMine();wmOn=false;
   const box=(v,l)=>`<div class="card" style="flex:1;text-align:center;margin:0"><div class="big" style="font-size:26px">${v}</div><div class="mut">${l}</div></div>`;
   let o=`<h1>My progress</h1><p class="mut">${esc(myName)}</p><div class="row" style="gap:10px;flex-wrap:nowrap">${box(items.length,'Tests taken')}${box(avg+'%','Average')}${box(best+'%','Best')}</div>`+progChart(items);
   items.forEach(x=>{const t=tests.find(y=>y.id===x.id),p=pct(x);
-    o+=`<div class="card"><div class="row sp"><b>${esc(t?t.title:'(deleted test)')}</b><span>${x.score}/${x.total}</span></div><div class="mut">${t?esc(t.section||'Other')+' · ':''}${new Date(x.at).toLocaleDateString()}${x.times?' · ⏱ '+ft(x.times.reduce((a,b)=>a+(b||0),0)):''}</div><div style="background:var(--ac2);border-radius:6px;height:10px;margin:8px 0"><div style="width:${p}%;height:10px;border-radius:6px;background:${p>=60?'var(--ok)':p>=35?'var(--ac)':'var(--bad)'}"></div></div><div class="row sp"><span class="mut">${p}%</span>${t?`<button class="sec" onclick="showReview('${x.id}','p',${x.ai})">Review answers</button>`:''}</div></div>`});
+    o+=`<div class="card"><div class="row sp"><b>${esc(t?tName(t):'(deleted test)')}</b><span>${x.score}/${x.total}</span></div><div class="mut">${t?esc(t.section||'Other')+' · ':''}${new Date(x.at).toLocaleDateString()}${x.times?' · ⏱ '+ft(x.times.reduce((a,b)=>a+(b||0),0)):''}</div><div style="background:var(--ac2);border-radius:6px;height:10px;margin:8px 0"><div style="width:${p}%;height:10px;border-radius:6px;background:${p>=60?'var(--ok)':p>=35?'var(--ac)':'var(--bad)'}"></div></div><div class="row sp"><span class="mut">${p}%</span>${t?`<button class="sec" onclick="showReview('${x.id}','p',${x.ai})">Review answers</button>`:''}</div></div>`});
   h(o+`<button onclick="home()">Back</button>`);
 }
 const ft=s=>{s=Math.round(s||0);return s>=60?Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s':s+'s'};
@@ -2721,7 +2759,7 @@ function timeChips(t,x){
 function showReview(id,from,k){normMine();wmOn=true;
   const t=tests.find(x=>x.id===id),rec=(k!=null&&k!==''&&mineAll[id])?mineAll[id][k]:mine[id];if(!t||!rec)return;
   const ans=rec.answers||[],times=rec.times||[];
-  let o=`<h1>${esc(t.title)}${(mineAll[id]||[]).length>1?' – Attempt '+(rec.attempt||1):''}</h1><div class="card" style="text-align:center"><div class="big">${rec.score}/${rec.total}</div></div>${brk(t,rec)}`;
+  let o=`<h1>${esc(tName(t))}${(mineAll[id]||[]).length>1?' – Attempt '+(rec.attempt||1):''}</h1><div class="card" style="text-align:center"><div class="big">${rec.score}/${rec.total}</div></div>${brk(t,rec)}`;
   t.questions.forEach((q,i)=>{o+=`<div class="card">${qTag(q,ans[i],times,i)}<b>${i+1}. ${fmt(q.q)}</b>${imgQ(q)}`;q.options.forEach((op,j)=>o+=`<div class="opt ${j===q.answer?'right':(j===ans[i]?'wrong':'')}">${optHtml(q,j)}${j===q.answer?' ✓':''}${j===ans[i]&&j!==q.answer?' ✗':''}</div>`);if(q.sol&&(q.sol.img||q.sol.vid))o+=solHtml(q.sol);o+='</div>'});
   h(o+`<button onclick="${from==='p'?'progress()':'home()'}">Back</button>`);
 }
