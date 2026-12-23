@@ -175,16 +175,22 @@ img[style*="border-radius:50%"][width="96"],img[style*="border-radius:50%"][widt
 .avk{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:2px solid #fff;color:#fff;font-size:11px;font-style:normal;font-weight:700;line-height:1}.avk.p{background:#15803d}.avk.s{background:#b45309}
 .avw .avk{position:absolute;bottom:-3px}.avw .p{right:-4px}.avw .s{left:-4px}
 .avh{display:flex;align-items:center;gap:14px;margin:14px 0}.avh .av{width:84px;height:84px;font-size:36px}
-/* Student home: counts on top, sections as coloured tiles */
+/* Student home: count boxes, and the physics tiles that open each section */
 .sus,.mns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.su:only-child,.mn:last-child:nth-child(odd){grid-column:1/-1}
-#app .su,#app .mn{position:relative;display:flex;flex-direction:column;align-items:flex-start;width:100%;min-width:0;margin:0;padding:14px!important;text-align:left;line-height:1.25;color:#fff!important;border:0!important;border-bottom:5px solid rgba(0,0,0,.28)!important;border-radius:20px!important;box-shadow:0 6px 16px rgba(4,25,74,.22)!important;overflow:hidden;box-sizing:border-box;transition:transform .12s;-webkit-tap-highlight-color:transparent}
-#app button.su:active,#app .mn:active{transform:translateY(3px) scale(.97);filter:brightness(1.08)}
-#app .su:focus-visible,#app .mn:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
-#app .su::after,#app .mn::after{content:'';position:absolute;right:-34px;top:-34px;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
-#app .su.d,#app .mn.d{background:linear-gradient(150deg,#2f7cf6,#123a99)!important}#app .su.t,#app .mn.t{background:linear-gradient(150deg,#8b4fe0,#43208f)!important}#app .mn.n{background:linear-gradient(150deg,#0f8b80,#0b4f4a)!important}#app .mn.p{background:linear-gradient(150deg,#c2571a,#7c2d12)!important}
-.su-n{font-size:40px;font-weight:800;line-height:1}.su b{margin-top:6px;font-size:min(16px,4.3vw)}.su small,.mn small{margin-top:3px;font-size:12.5px;font-weight:500}.su .dt-p{width:100%;background:rgba(255,255,255,.3)}.su .dt-p i{background:#fff}
-.su-go,.mn-go{position:absolute;z-index:1;right:12px;top:14px;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2)}.su-go svg,.mn-go svg{position:static!important;width:18px;height:18px}
-.mn-i{display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin-bottom:10px;border-radius:15px;background:rgba(255,255,255,.95);font-size:26px;line-height:1}.mn b{font-size:18px}
+.su,.mn{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:14px;line-height:1.25;color:#fff;border-radius:22px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.24),0 6px 16px rgba(4,25,74,.22);overflow:hidden;box-sizing:border-box}
+.su.d{background:linear-gradient(150deg,#2f7cf6,#123a99)}.su.t,.mn.t{background:linear-gradient(150deg,#8d43e8,#3d1a86)}.mn.d{background:linear-gradient(135deg,#0b2a7a,#2468ee)}.mn.n{background:linear-gradient(150deg,#0f8b80,#0b4f4a)}.mn.p{background:linear-gradient(150deg,#c9581c,#7c2d12)}
+.su-n{font-size:40px;font-weight:800;line-height:1}.su b{margin-top:6px;font-size:min(16px,4.3vw)}.su small,.mn small{margin-top:3px;font-size:13px;font-weight:600}.su .dt-p{width:100%;background:rgba(255,255,255,.3)}.su .dt-p i{background:#fff}
+.mn{justify-content:flex-end;min-height:172px;padding:14px 14px 18px;transition:transform .12s}.mn>b{font-size:min(20px,5.2vw);line-height:1.15}.mn>b,.mn>small,.mn-o{position:relative}.mn.d{min-height:136px;margin:12px 0;padding:16px 16px 21px}.mn.d>b{font-size:28px}.mn.d>small{font-size:14.5px}.mn:last-child:nth-child(odd){min-height:118px}
+.mn:has(.mn-b:active){transform:translateY(3px) scale(.98)}
+/* the whole tile is one button; the yellow one sits above it */
+#app .mn-b{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:22px!important;-webkit-tap-highlight-color:transparent}
+#app .mn-b:focus-visible,#app .mn-s:focus-visible{outline:3px solid #ffd34d;outline-offset:-4px}
+#app .mn-s{position:relative;z-index:2;margin:14px 0 0;padding:10px 16px!important;background:#ffd34d!important;color:#2b1c00!important;border:0!important;border-radius:99px!important;box-shadow:0 3px 0 #b98700!important;font-size:15px;font-weight:800}
+.mn-o{display:flex;gap:5px;margin-top:12px}.mn-o i{display:flex;align-items:center;justify-content:center;width:24px;height:24px;box-sizing:border-box;border:1.5px solid rgba(255,255,255,.75);border-radius:50%;background:#123a99;font-size:11px;font-weight:800;font-style:normal}.mn-o .on{background:#15803d;border-color:#fff}.mn-o .nx{background:#ffd34d;border-color:#fff;color:#2b1c00}.mn-o .ov{opacity:.6}
+.mn-a{position:absolute;top:12px;right:12px;overflow:visible}.d .mn-a{top:50%;width:min(160px,42%);transform:translateY(-50%)}.t .mn-a{width:min(94px,25vw)}.n .mn-a{width:92px}.p .mn-a{left:14px;width:calc(100% - 28px)}.mn.p:last-child:nth-child(odd) .mn-a{left:auto;width:46%}
+.el-x{transform:translate(62px,0)}.pn{transform-origin:55px 10px;transform:rotate(-26deg)}
+@media(prefers-reduced-motion:no-preference){.el-x{animation:elx 1.5s cubic-bezier(.364,0,.636,1) infinite alternate}.el-y{animation:ely 1.5s cubic-bezier(.364,0,.636,1) -.75s infinite alternate}.pn{animation:pn 1.3s cubic-bezier(.364,0,.636,1) infinite alternate}.wv{animation:wv 3s linear infinite}.wd{animation:wd 1.5s cubic-bezier(.364,0,.636,1) infinite alternate}
+@keyframes elx{from{transform:translate(62px,0)}to{transform:translate(-62px,0)}}@keyframes ely{from{transform:translate(0,-22px)}to{transform:translate(0,22px)}}@keyframes pn{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}@keyframes wv{to{transform:translateX(-80px)}}@keyframes wd{to{transform:translateY(40px)}}}
 /* DPP tiles for students */
 .dt-p{display:block;height:7px;margin-top:8px;border-radius:9px;background:#dbe4f5;overflow:hidden}.dt-p i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#1d6fe8,#16a34a)}
 .dtop b{font-size:18px}.dt-h{margin:20px 2px 12px;font-size:17px}
@@ -288,7 +294,7 @@ function wmApply(){let w=document.getElementById('wm');const on=false;
 ['copy','cut','contextmenu','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(!isTeacher&&uid&&!/^(INPUT|TEXTAREA)$/.test((e.target||{}).tagName||''))e.preventDefault()}));
 const barHtml=()=>`<div style="position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:8px 6px;margin:0 -4px 8px;background:rgba(40,12,0,.8);border-bottom:1px solid rgba(255,226,122,.35)"><img src="${SLOGO}" alt="" width="38" height="38" style="border-radius:50%;background:#fff;flex:none"><b style="font-family:Georgia,serif;color:#ffe27a;font-size:17px;white-space:nowrap">The Wave Academy</b></div>`;
 const fitHdr=()=>document.querySelectorAll('.hdrt').forEach(e=>{let f=30;e.style.fontSize=f+'px';while(e.scrollWidth>e.clientWidth&&f>14){f-=1;e.style.fontSize=f+'px'}});
-const VER='24-Dec-A',REFRESH=`Refresh<span class="rfv">Version ${VER}</span>`;
+const VER='24-Dec-B',REFRESH=`Refresh<span class="rfv">Version ${VER}</span>`;
 const fitRoot=()=>{const m=$app.classList,e=document.scrollingElement;m.remove('tight');const over=e.scrollHeight-e.clientHeight;if(uid&&viewKind==='root'&&over>0&&over<=50)m.add('tight')};
 const h=(html)=>{$app.innerHTML=('')+html;window.scrollTo(0,0);fitWT();fitHdr();viewKind=rootNext||'sub';rootNext=null;fitRoot();try{wmApply()}catch(e){}try{const f=document.getElementById('rfb');if(f)f.remove()}catch(e){}if(uid)hideLg()};
 let lastBack=0;
@@ -844,19 +850,47 @@ function disNote(id){try{const a=disSet();a.push(id);localStorage.setItem('wa_di
 const noteKey=t=>{const r=myRs(t);return r?t.id+':'+r.from:t.id};
 const noteBox=()=>{if(isTeacher)return '';const dis=disSet();return tests.filter(t=>(myRs(t)||t.publishAt>0&&pubNow(t))&&!locked(t)&&!mine[t.id]&&!over(t)&&!dis.includes(noteKey(t))).map(t=>`<div class="card" style="border-color:#e0aa00"><div class="row sp" style="flex-wrap:nowrap"><div><b>📣 ${myRs(t)?'Test rescheduled for you':'New test available'}</b><div>${esc(tName(t))}</div><div class="mut">${dueAt(t)?'Open until '+new Date(dueAt(t)).toLocaleString():''}</div></div><div style="display:flex;gap:6px;flex-shrink:0"><button onclick="start('${t.id}')">Start</button><button class="sec" onclick="disNote('${noteKey(t)}')">✕</button></div></div></div>`).join('')};
 const asgBox=()=>{const L=isTeacher?[]:tests.filter(excl);return L.length?`<h2 style="margin:14px 0 0">⭐ Assigned to you</h2><p class="mut" style="margin:2px 0 0">Your teacher gave you these tests.</p>`+L.map(workTile).join(''):''};
-function stuCard(sc){
-  if(isTeacher)return '';
+// DPPs and tests of a class (all classes when sc is empty) with what is still to do
+function stuWork(sc){
   const L=tests.filter(t=>!sc||(t.section||'Other')===sc),dpp=L.filter(t=>t.dpp&&(!isInd(t)||regAsg(t))&&!excl(t));
   const nd=dpp.filter(dppPend).length,up=L.filter(t=>!t.dpp&&(pubNow(t)||locked(t)||isAsg(t))&&!(mine[t.id]&&!canRetake(t.id))&&!(over(t)&&!att[t.id])),nt=up.length;
   // date shown beside the count: when the next test opens, or else the nearest deadline of a test that is already open
   const min=a=>a.length?Math.min(...a):0,next=min(up.filter(locked).map(opensAt)),due=min(up.map(dueAt).filter(Boolean));
-  const when=!nt?'':next?shortWhen(next):due?'Till '+shortWhen(due):'Open now';
+  return {L,dpp,nd,nt,when:!nt?'':next?shortWhen(next):due?'Till '+shortWhen(due):'Open now'};
+}
+function stuCard(sc){
+  if(isTeacher)return '';
+  const {L,dpp,nd,nt,when}=stuWork(sc);
   if(dppOn()&&dppMode==='weekly'&&!indOn){const T=L.filter(t=>!t.dpp&&(!isInd(t)||regAsg(t))&&!excl(t));return listTop('📝 Upcoming Tests',nt,T.filter(t=>!dppPend(t)).length,T.length,when)}
   const showD=myAcc.dpp!==false&&(dpp.length||hasNeg({section:sc})),pc=dpp.length?Math.round((dpp.length-nd)/dpp.length*100):0;
-  // on the class page a tile opens its list; elsewhere it only shows the count
-  const go=sc&&dppOn()&&!dppMode&&!indOn,tile=(c,mode,n,l,x)=>go?`<button class="su ${c}" onclick="dppMode='${mode}';home()">${n}<b>${l}</b>${x}<i class="su-go">${TI.go}</i></button>`:`<div class="su ${c}">${n}<b>${l}</b>${x}</div>`;
-  const big=n=>`<span class="su-n">${n}</span>`;
-  return `<div class="sus">${showD?tile('d','dpp',big(nd),'Pending DPP',`<small>${dpp.length?(dpp.length-nd)+' of '+dpp.length+' done':'No DPP yet'}</small><span class="dt-p"><i style="width:${pc}%"></i></span>`):''}${myAcc.tests!==false?tile('t','weekly',big(nt),'Upcoming Tests',`<small>${nt?'🗓 '+when:'No test right now'}</small>`):''}</div>`;
+  const box=(c,n,l,x)=>`<div class="su ${c}"><span class="su-n">${n}</span><b>${l}</b>${x}</div>`;
+  return `<div class="sus">${showD?box('d',nd,'Pending DPP',`<small>${dpp.length?(dpp.length-nd)+' of '+dpp.length+' done':'No DPP yet'}</small><span class="dt-p"><i style="width:${pc}%"></i></span>`):''}${myAcc.tests!==false?box('t',nt,'Upcoming Tests',`<small>${nt?'🗓 '+when:'No test right now'}</small>`):''}</div>`;
+}
+// Student's main screen of a class: one tile for each section, with a small moving physics drawing
+const ART=(()=>{
+  const s=(vb,b)=>`<svg class="mn-a" viewBox="${vb}" aria-hidden="true">${b}</svg>`;
+  const orb=(a,c,d)=>`<g transform="rotate(${a} 75 65)"><ellipse cx="75" cy="65" rx="62" ry="22" fill="none" stroke="#9cc6ff" stroke-width="2.2" opacity=".85"/><g class="el-x" style="animation-delay:-${d}s"><g class="el-y" style="animation-delay:-${d+.75}s"><circle cx="75" cy="65" r="6" fill="${c}"/></g></g></g>`;
+  // four half waves of 40 units, so that moving it by 80 repeats without a jump; the dot follows it at x=70
+  let w='M-10 20';for(let i=0;i<7;i++){const x=-10+i*40,a=i%2?60:20,b=80-a;w+=`C${x+14.6} ${a} ${x+25.4} ${b} ${x+40} ${b}`}
+  return {
+    atom:s('0 0 150 130',orb(0,'#fff',0)+orb(60,'#6ff0d0',1)+orb(120,'#ffb3c7',2)+'<circle cx="75" cy="65" r="13" fill="#ffd34d"/><circle cx="71" cy="61" r="4" fill="#fff" opacity=".8"/>'),
+    pend:s('0 0 110 112','<path d="M12 10H98" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M20 80A78 78 0 0 0 90 80" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 6" opacity=".6"/><g class="pn"><path d="M55 10V80" stroke="#fff" stroke-width="2.5"/><circle cx="55" cy="86" r="14" fill="#ffd34d"/><circle cx="50" cy="81" r="4.5" fill="#fff" opacity=".85"/></g>'),
+    wave:s('0 0 150 84',`<path d="M3 78H146M3 78V6" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><svg x="4" y="0" width="142" height="84" viewBox="4 0 142 84"><path class="wv" d="${w}" fill="none" stroke="#ffe08a" stroke-width="4.5" stroke-linecap="round"/></svg><g class="wd"><circle cx="70" cy="20" r="7" fill="#fff"/></g>`),
+    book:s('0 0 110 90','<path d="M55 20C42 8 22 8 8 13V74C22 69 42 69 55 80Z" fill="#fff"/><path d="M55 20C68 8 88 8 102 13V74C88 69 68 69 55 80Z" fill="#d5f5ef"/><path d="M18 27Q32 24 45 30M18 40Q32 37 45 43M18 53Q32 50 45 56" stroke="#0f8b80" stroke-width="3" fill="none" stroke-linecap="round"/><text x="79" y="49" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0b4f4a">F=ma</text>')
+  };
+})();
+function stuMenu(){
+  const {dpp,nd,nt,when}=stuWork(sec),mn=(c,fn,art,l,x,more='',say='')=>`<div class="mn ${c}">${ART[art]}<b>${l}</b><small>${x}</small>${more}<button class="mn-b" onclick="${fn}" aria-label="${l}. ${say||x}"></button></div>`;
+  let o='';
+  if(myAcc.dpp!==false){
+    const D=dpp.slice().sort((a,b)=>(a.num||9999)-(b.num||9999)||(a.created||0)-(b.created||0)),todo=D.filter(t=>!stuRank(t)&&!locked(t)),nx=todo.find(t=>att[t.id])||todo[0];
+    // at most six numbers, starting two before the next DPP
+    const at=nx?D.indexOf(nx):D.length,from=Math.max(0,Math.min(at-2,D.length-6)),row=D.slice(from,from+6);
+    const more=(row.length?`<span class="mn-o" aria-hidden="true">${row.map(t=>{const k=stuRank(t);return `<i class="${t===nx?'nx':k===1?'on':k===2?'ov':''}">${k===1?'✓':t.num||'–'}</i>`}).join('')}</span>`:'')+(nx?`<button class="mn-s" onclick="start('${nx.id}')">${att[nx.id]?'Resume':mine[nx.id]?'Retake':'Start'} DPP${nx.num?' '+nx.num:''} →</button>`:'');
+    o+=mn('d',"dppMode='dpp';home()",'atom','DPP',!D.length?'No DPP yet':nd?nd+' pending':'All done 🎉',more);
+  }
+  const P=progItems();
+  return o+`<div class="mns">${myAcc.tests!==false?mn('t',"dppMode='weekly';home()",'pend','Tests',nt?`${nt} upcoming<br>${when}`:'No test right now','',nt?nt+' upcoming, '+when:''):''}${myAcc.notes!==false?mn('n','notesStudent()','book','Notes','Derivations and concepts'):''}${mn('p','progress()','wave','My progress',P.length?'Average '+avgPct(P)+'%':'Your scores and report')}</div>`;
 }
 
 function indCard(){return `<div class="card opt" style="display:block" onclick="indOn=true;stuOpen=true;dppMode=null;home()"><div class="row sp"><div><h2 style="margin:0">👤 Individual Class</h2><p class="mut" style="margin:2px 0 0">Your private one-to-one tests &amp; DPPs</p></div><span class="mut">›</span></div></div>`}
@@ -996,16 +1030,13 @@ function home(){normMine();wmOn=false;liveStop();
   const dppPage=!isTeacher&&dppOn()&&dppMode==='dpp'&&!indOn;
   let o=isTeacher?`<div class="row" style="margin:12px 0 10px;flex-wrap:nowrap;align-items:center;gap:12px"><img src="${LOGO}" alt="" width="62" height="62" style="border-radius:50%;flex:none;box-shadow:0 3px 8px rgba(0,0,0,.5)"><h2 style="margin:0;min-width:0;flex:1;font-size:min(28.8px,6vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sec)}</h2><button onclick="stab=stab==='stu'?'tests':'stu';home()" aria-label="Students" style="flex:none;width:51px;height:51px;border-radius:50%;padding:0;margin:0 0 0 auto;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#7f9fff,#2f54c9 55%,#0d1f5c);border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45)"><svg width="29" height="29" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="#ffffff"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6z" fill="#ffffff"/><circle cx="17" cy="9" r="2.8" fill="#ffffff"/><path d="M16 14.2c3.2 0 5.5 1.9 5.5 5.3h-4.2" fill="#ffffff"/></svg></button><button onclick="sec=null;home()" aria-label="Home" style="flex:none;width:51px;height:51px;border-radius:50%;padding:0;margin:0 0 0 12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#7f9fff,#2f54c9 55%,#0d1f5c);border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45)"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" fill="#ffffff"/></svg></button></div>`:(dppOn()&&dppMode?hd:hd+banner());
   if(isTeacher){if(isVidSec(sec)){if(stab==='menu')return h(o+xiMenu());if(['tests','dpp'].includes(stab))o+=xiBack();}}
-  else{const one=mySecs().length<2;o+=noteBox()+expiryNote()+(dppPage?dppTop(ts):stuCard(sec))+asgBox()+(!indOn&&tests.some(isInd)?indCard():'')+(one?'':`<button onclick="stuOpen=false;dppMode=null;indOn=false;home()">← Back</button>`)+`${one?'':`<h2 style="margin:10px 0 0;display:flex;align-items:center">${sic(sec)}${esc(sec)}</h2>`}${dppOn()&&dppMode?'':`<div class="row sp" style="margin:12px 2px 0;flex-wrap:nowrap"><b style="white-space:nowrap">Class: ${esc(myClass)}</b><b style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right">${esc(myName&&!/@/.test(myName)?myName:'Student')}</b></div>`}`}
+  else{const one=mySecs().length<2;o+=noteBox()+expiryNote()+(dppPage?dppTop(ts):dppOn()&&!dppMode&&!indOn?'':stuCard(sec))+asgBox()+(!indOn&&tests.some(isInd)?indCard():'')+(one?'':`<button onclick="stuOpen=false;dppMode=null;indOn=false;home()">← Back</button>`)+`${one?'':`<h2 style="margin:10px 0 0;display:flex;align-items:center">${sic(sec)}${esc(sec)}</h2>`}${dppOn()&&dppMode?'':`<div class="row sp" style="margin:12px 2px 0;flex-wrap:nowrap"><b style="white-space:nowrap">Class: ${esc(myClass)}</b><b style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right">${esc(myName&&!/@/.test(myName)?myName:'Student')}</b></div>`}`}
   if(isTeacher&&stab==='stu')return sectionStudents(o);
   if(isTeacher&&stab==='vid'&&isVidSec(sec))return lecAdminIn(o);
   if(isTeacher&&stab==='fm'&&isVidSec(sec))return fmAdminIn(o);
   if(isTeacher&&stab==='notes'&&isVidSec(sec))return notesAdminIn();
   if(isTeacher&&stab==='der'&&isVidSec(sec)){nt.sub='der';return notesAdminIn();}
-  if(dppOn()&&!dppMode&&!indOn){
-    const mn=(c,fn,ic,l,x)=>`<button class="mn ${c}" onclick="${fn}"><span class="mn-i" aria-hidden="true">${ic}</span><b>${l}</b><small>${x}</small><i class="mn-go">${TI.go}</i></button>`;
-    return h(o+`<div class="mns">${myAcc.notes!==false?mn('n','notesStudent()','📚','Notes','Derivations and concepts'):''}${myAcc.dpp!==false?mn('d',"dppMode='dpp';home()",'📘','DPP','Daily practice problems'):''}${myAcc.tests!==false?mn('t',"dppMode='weekly';home()",'📝','Tests','Weekly tests'):''}${mn('p','progress()','📊','My progress','Your scores and report')}</div>`+lob());
-  }
+  if(dppOn()&&!dppMode&&!indOn)return h(o+stuMenu()+lob());
   o+=indOn&&!isTeacher?`<button class="sec" style="margin-bottom:8px" onclick="indOn=false;home()">← Back</button><h2 style="margin:6px 0 4px">👤 Individual Class</h2><p class="mut" style="margin:0 0 8px">Tests and DPPs your teacher set for you privately.</p>`:(dppOn()?'<button class="sec" style="margin-bottom:8px" onclick="dppMode=null;indOn=false;home()">← Back</button>':'')+subTabs();
   if(isTeacher&&isVidSec(sec))o+=stab==='dpp'?`<button class="gold" style="width:100%;padding:13px" onclick="builder(true)">+ Create new DPP</button>`:`<button class="gold" style="width:100%;padding:13px" onclick="builder()">+ Create new test</button>`;
   else if(isTeacher)o+=`<button class="gold" style="width:100%;padding:13px" onclick="builder()">+ Create new test</button>`+(/XI|XII/.test(sec||'')?`<button class="gold" style="width:100%;padding:13px;margin-top:8px" onclick="builder(true)">+ Create new DPP</button>`:'');
@@ -2789,10 +2820,13 @@ const line=pts.map((q,i)=>X(i)+','+Y(q.p)).join(' ');
 const star=(cx,cy)=>{let pts2='';for(let k=0;k<10;k++){const r=k%2?4:10,a=-Math.PI/2+k*Math.PI/5;pts2+=(cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)+' '}return `<g><circle cx="${cx}" cy="${cy}" r="13" fill="#ffe27a" opacity=".35"/><polygon points="${pts2.trim()}" fill="#ffd21f" stroke="#b34700" stroke-width="1" stroke-linejoin="round"><animate attributeName="opacity" values="1;.55;1" dur="1.6s" repeatCount="indefinite"/></polygon></g>`};
 const dots=pts.map((q,i)=>(q.full?star(X(i),Y(q.p)):`<circle cx="${X(i)}" cy="${Y(q.p)}" r="4.5" fill="#e0a100" stroke="#7a4f00" stroke-width="1.5"/>`)+`<text x="${X(i)}" y="${Y(q.p)-(q.full?16:9)}" font-size="10" text-anchor="middle" fill="#3a2600" font-weight="bold">${q.p}%</text><text x="${X(i)}" y="${H-10}" font-size="9" text-anchor="middle" fill="#5a3a00">${q.d}</text>`).join('');
 return `<div class="card" style="margin:12px 0"><b>📈 Growth</b><div class="mut" style="font-size:12px">Score % test ke hisaab se</div><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-top:6px">${g}${n>1?`<polyline points="${line}" fill="none" stroke="#b34700" stroke-width="3" stroke-linejoin="round"/>`:''}${dots}</svg></div>`};
+// Test results (not DPPs) for My progress, newest first
+const progItems=()=>Object.keys(mineAll).filter(k=>tests.some(y=>y.id===k&&!y.dpp)).flatMap(k=>mineAll[k].map((r,i)=>({...r,id:k,ai:i,n:mineAll[k].length}))).sort((a,b)=>b.at-a.at);
+const pctOf=x=>Math.round(x.score/x.total*100),avgPct=L=>Math.round(L.reduce((s,x)=>s+pctOf(x),0)/L.length);
 function progress(){normMine();wmOn=false;
-  const items=[];Object.keys(mineAll).forEach(k=>mineAll[k].forEach((r,i)=>items.push({...r,id:k,ai:i,n:mineAll[k].length})));items.splice(0,items.length,...items.filter(x=>tests.some(y=>y.id===x.id&&!y.dpp)));items.sort((a,b)=>b.at-a.at);
+  const items=progItems();
   if(!items.length)return h('<h1>My progress</h1><div class="card mut">You haven’t taken any tests yet.</div><button onclick="home()">Back</button>');
-  const pct=x=>Math.round(x.score/x.total*100),avg=Math.round(items.reduce((s,x)=>s+pct(x),0)/items.length),best=Math.max(...items.map(pct));
+  const pct=pctOf,avg=avgPct(items),best=Math.max(...items.map(pct));
   const box=(v,l)=>`<div class="card" style="flex:1;text-align:center;margin:0"><div class="big" style="font-size:26px">${v}</div><div class="mut">${l}</div></div>`;
   let o=`<h1>My progress</h1><p class="mut">${esc(myName)}</p><div class="row" style="gap:10px;flex-wrap:nowrap">${box(items.length,'Tests taken')}${box(avg+'%','Average')}${box(best+'%','Best')}</div>`+progChart(items);
   items.forEach(x=>{const t=tests.find(y=>y.id===x.id),p=pct(x);
