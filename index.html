@@ -212,6 +212,16 @@ img[style*="border-radius:50%"][width="96"],img[style*="border-radius:50%"][widt
 .dt.ov .dt-n{background:linear-gradient(160deg,#94a3b8,#475569)}.dt.ov .dt-g{background:#fde8e8;box-shadow:none}.dt.ov .dt-a{color:#b42318}
 .dt-c{display:block;font-size:26px;font-weight:800;line-height:1.2;color:#0b57c4}
 @media(prefers-reduced-motion:no-preference){.dt.nw .dt-g{animation:dtp 2.2s ease-in-out infinite}@keyframes dtp{50%{transform:scale(1.09)}}}
+/* DPP report: the names and the DPP numbers stay in view while the table scrolls */
+.drw{max-height:72vh;overflow:auto;margin:12px 0;background:#fff;border:1px solid #c5d1e8;border-radius:14px}
+.drw table{width:auto;border-collapse:separate;border-spacing:0}
+.drw th,.drw td{padding:8px;text-align:center;border-bottom:1px solid #dde3ec;border-right:1px solid #dde3ec;background:#fff}
+.drw thead th{position:sticky;top:0;z-index:1;background:#14213d;color:#fff;font-size:11px;font-weight:600;line-height:1.2}.drw thead b{display:block;font-size:16px}
+.drw tr>th:first-child{position:sticky;left:0;z-index:1;width:130px;min-width:130px;max-width:130px;box-sizing:border-box;text-align:left;white-space:normal;overflow-wrap:anywhere;font-size:14px;line-height:1.25}
+.drw thead tr>th:first-child{z-index:2;font-size:14px}.drw small{display:block;margin-top:2px;font-size:11px;font-weight:400;color:#6b7280}
+.drw i,.drk i{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;box-sizing:border-box;border:1.5px solid #cbd5e1;border-radius:7px;background:#f1f5f9;color:#475569;font-size:17px;font-style:normal;font-weight:800;line-height:1}
+.drw i.y,.drk i.y{border-color:#15803d;background:#dcfce7;color:#15803d}.drw i.n,.drk i.n{border-color:#dc2626;background:#fee2e2;color:#b91c1c}
+.drk{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.drk i{width:22px;height:22px;font-size:13px}.drk i+i,.drk i:not(:first-child){margin-left:8px}
 /* Red number on "Pending approvals" */
 .pdn{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;box-sizing:border-box;margin:-4px 0 -4px 10px;padding:0 7px;border:2px solid #fff;border-radius:99px;background:#dc2626;color:#fff;font-size:14px;font-weight:800;line-height:1;vertical-align:middle}.pdn[hidden]{display:none}
 @media(prefers-reduced-motion:no-preference){.pdn{animation:pdp 1.6s ease-in-out infinite}@keyframes pdp{50%{transform:scale(1.14);box-shadow:0 0 0 6px rgba(220,38,38,.3)}}}
@@ -294,7 +304,7 @@ function wmApply(){let w=document.getElementById('wm');const on=false;
 ['copy','cut','contextmenu','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(!isTeacher&&uid&&!/^(INPUT|TEXTAREA)$/.test((e.target||{}).tagName||''))e.preventDefault()}));
 const barHtml=()=>`<div style="position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:8px 6px;margin:0 -4px 8px;background:rgba(40,12,0,.8);border-bottom:1px solid rgba(255,226,122,.35)"><img src="${SLOGO}" alt="" width="38" height="38" style="border-radius:50%;background:#fff;flex:none"><b style="font-family:Georgia,serif;color:#ffe27a;font-size:17px;white-space:nowrap">The Wave Academy</b></div>`;
 const fitHdr=()=>document.querySelectorAll('.hdrt').forEach(e=>{let f=30;e.style.fontSize=f+'px';while(e.scrollWidth>e.clientWidth&&f>14){f-=1;e.style.fontSize=f+'px'}});
-const VER='24-Dec-C',REFRESH=`Refresh<span class="rfv">Version ${VER}</span>`;
+const VER='27-Dec-A',REFRESH=`Refresh<span class="rfv">Version ${VER}</span>`;
 const fitRoot=()=>{const m=$app.classList,e=document.scrollingElement;m.remove('tight');const over=e.scrollHeight-e.clientHeight;if(uid&&viewKind==='root'&&over>0&&over<=50)m.add('tight')};
 const h=(html)=>{$app.innerHTML=('')+html;window.scrollTo(0,0);fitWT();fitHdr();viewKind=rootNext||'sub';rootNext=null;fitRoot();try{wmApply()}catch(e){}try{const f=document.getElementById('rfb');if(f)f.remove()}catch(e){}if(uid)hideLg()};
 let lastBack=0;
@@ -1038,7 +1048,7 @@ function home(){normMine();wmOn=false;liveStop();
   if(isTeacher&&stab==='der'&&isVidSec(sec)){nt.sub='der';return notesAdminIn();}
   if(dppOn()&&!dppMode&&!indOn)return h(o+stuMenu()+lob());
   o+=indOn&&!isTeacher?`<button class="sec" style="margin-bottom:8px" onclick="indOn=false;home()">← Back</button><h2 style="margin:6px 0 4px">👤 Individual Class</h2><p class="mut" style="margin:0 0 8px">Tests and DPPs your teacher set for you privately.</p>`:(dppOn()?'<button class="sec" style="margin-bottom:8px" onclick="dppMode=null;indOn=false;home()">← Back</button>':'')+subTabs();
-  if(isTeacher&&isVidSec(sec))o+=stab==='dpp'?`<button class="gold" style="width:100%;padding:13px" onclick="builder(true)">+ Create new DPP</button>`:`<button class="gold" style="width:100%;padding:13px" onclick="builder()">+ Create new test</button>`;
+  if(isTeacher&&isVidSec(sec))o+=stab==='dpp'?`<button class="gold" style="width:100%;padding:13px" onclick="builder(true)">+ Create new DPP</button><button class="gold" style="width:100%;padding:13px;margin-top:8px" onclick="dppReport()">📋 DPP report</button>`:`<button class="gold" style="width:100%;padding:13px" onclick="builder()">+ Create new test</button>`;
   else if(isTeacher)o+=`<button class="gold" style="width:100%;padding:13px" onclick="builder()">+ Create new test</button>`+(/XI|XII/.test(sec||'')?`<button class="gold" style="width:100%;padding:13px;margin-top:8px" onclick="builder(true)">+ Create new DPP</button>`:'');
   if(!ts.length)o+=indOn&&!isTeacher?'<div class="card mut">No individual tests yet.</div>':`<div class="card mut">No ${dppPage?'DPPs':'tests'} in ${isSub(sec)?esc(subj)+' ':'this section '}yet.</div>`;
   ts.forEach((t,i)=>{
@@ -2322,6 +2332,24 @@ function showResult(id,auto,fx){normMine();wmOn=true;
 }
 let myMobile='';
 const menuExtra=()=>`<div class="row" style="margin-top:6px"><button class="sec" onclick="progress()">📊 My progress</button>${isTeacher?'<button class="sec" onclick="students()">👥 Students</button>':''}</div>`;
+// DPP report: one row per student, one column per DPP, with a tick when that DPP is completed and a cross when it is not
+async function dppReport(){
+  const sc=sec,L=tests.filter(t=>t.dpp&&t.section===sc&&pubNow(t)).sort((a,b)=>(a.num||9999)-(b.num||9999)||(a.created||0)-(b.created||0));
+  const top=`<button class="sec" onclick="home()">← Back</button><h1 style="margin-top:12px">DPP report</h1>`;
+  h(top+'<p class="mut" id="drl">Loading…</p>');
+  try{
+    const ids=L.map(t=>t.id),parts=[];for(let i=0;i<ids.length;i+=10)parts.push(ids.slice(i,i+10));
+    const [u0,u2,...rs]=await Promise.all([db.collection('users').where('sec','==',sc).get(),db.collection('users').where('extra','array-contains',sc).get(),...parts.map(p=>db.collection('results').where('testId','in',p).get())]);
+    if(!document.getElementById('drl'))return;   // the teacher has already gone to another page
+    const done=new Set();rs.forEach(r=>r.docs.forEach(d=>{const x=d.data();done.add(x.uid+'|'+x.testId)}));
+    const S=uniqDocs(u0,u2).docs.filter(d=>d.id!==uid).map(d=>({id:d.id,...d.data()})).filter(s=>s.active!==false).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+    if(!L.length||!S.length)return h(top+`<div class="card mut">${L.length?'No students have joined this class yet.':'No published DPPs in this class yet.'}</div>`);
+    const cell=(s,t)=>done.has(s.id+'|'+t.id)?'<i class="y" role="img" aria-label="Completed">✓</i>':s.acc&&s.acc.dpp===false?'<i role="img" aria-label="DPP is off">–</i>':'<i class="n" role="img" aria-label="Not completed">✗</i>';
+    const off=S.some(s=>s.acc&&s.acc.dpp===false);
+    h(top+`<p class="mut">${esc(sc)} · ${S.length} student${S.length===1?'':'s'} · ${L.length} DPP${L.length===1?'':'s'}</p><p class="mut drk"><i class="y">✓</i> Completed <i class="n">✗</i> Not completed${off?' <i>–</i> DPP off':''}</p>
+    <div class="drw" tabindex="0" role="region" aria-label="DPP report table"><table><thead><tr><th scope="col">Student</th>${L.map(t=>`<th scope="col" title="${esc(tName(t))}">DPP<b>${t.num?String(t.num).padStart(2,'0'):'–'}</b></th>`).join('')}</tr></thead><tbody>${S.map(s=>`<tr><th scope="row">${esc(s.name||'Student')}<small>${L.filter(t=>done.has(s.id+'|'+t.id)).length} of ${L.length} done</small></th>${L.map(t=>`<td>${cell(s,t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+  }catch(e){if(document.getElementById('drl'))h(top+'<div class="card">Could not load the report: '+esc(e.message||e)+'</div>')}
+}
 let rcache=null,rfil='all';
 async function results(id){
   const t=tests.find(x=>x.id===id);if(!t)return home();
