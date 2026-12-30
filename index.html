@@ -304,7 +304,7 @@ function wmApply(){let w=document.getElementById('wm');const on=false;
 ['copy','cut','contextmenu','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(!isTeacher&&uid&&!/^(INPUT|TEXTAREA)$/.test((e.target||{}).tagName||''))e.preventDefault()}));
 const barHtml=()=>`<div style="position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:8px 6px;margin:0 -4px 8px;background:rgba(40,12,0,.8);border-bottom:1px solid rgba(255,226,122,.35)"><img src="${SLOGO}" alt="" width="38" height="38" style="border-radius:50%;background:#fff;flex:none"><b style="font-family:Georgia,serif;color:#ffe27a;font-size:17px;white-space:nowrap">The Wave Academy</b></div>`;
 const fitHdr=()=>document.querySelectorAll('.hdrt').forEach(e=>{let f=30;e.style.fontSize=f+'px';while(e.scrollWidth>e.clientWidth&&f>14){f-=1;e.style.fontSize=f+'px'}});
-const VER='27-Dec-A',REFRESH=`Refresh<span class="rfv">Version ${VER}</span>`;
+const VER='30-Dec-A',REFRESH=`Refresh<span class="rfv">Version ${VER}</span>`;
 const fitRoot=()=>{const m=$app.classList,e=document.scrollingElement;m.remove('tight');const over=e.scrollHeight-e.clientHeight;if(uid&&viewKind==='root'&&over>0&&over<=50)m.add('tight')};
 const h=(html)=>{$app.innerHTML=('')+html;window.scrollTo(0,0);fitWT();fitHdr();viewKind=rootNext||'sub';rootNext=null;fitRoot();try{wmApply()}catch(e){}try{const f=document.getElementById('rfb');if(f)f.remove()}catch(e){}if(uid)hideLg()};
 let lastBack=0;
@@ -632,9 +632,9 @@ function openHash(){
 // Share a test or DPP: a square image with the details, and the link as its caption
 const shWhen=ms=>dppDate(ms)+', '+new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:true}).toUpperCase();
 const shortWhen=ms=>shWhen(ms).replace(' '+new Date().getFullYear(),'');   // no year when it is this year
-function shareCanvas(t,logo){
+// Blank share image: background, logo and academy name, and the drawing helpers
+function shareBase(logo){
   const S=1080,P=70,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),F=(w,n)=>x.font=w+' '+n+'px LB,Georgia,serif';
-  const {nm,dt}=nameDate(t),kind=t.dpp?'DPP':'TEST',soon=!pubNow(t)&&t.publishAt>0;
   const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
   const fit=(s,w,max,n)=>{while(F(w,n),x.measureText(s).width>max&&n>20)n-=2;return n};
   // background with two soft waves
@@ -644,6 +644,13 @@ function shareCanvas(t,logo){
   x.textBaseline='middle';x.save();x.beginPath();x.arc(P+65,121,65,0,7);x.clip();x.drawImage(logo,P,56,130,130);x.restore();
   x.fillStyle='#fff';fit('The Wave Academy',700,S-2*P-160,64);x.fillText('The Wave Academy',P+160,104);
   x.fillStyle='#bcd6ff';F(400,30);x.fillText('By Parmod Sir',P+162,158);
+  // green line at the bottom that points to the link
+  const cta=s=>{rr(P-20,920,S-2*P+40,104,52);const g=x.createLinearGradient(P,0,S-P,0);g.addColorStop(0,'#17a34a');g.addColorStop(1,'#067a33');x.fillStyle=g;x.fill();x.fillStyle='#fff';x.textAlign='center';F(700,40);x.fillText(s,S/2,974);x.textAlign='left'};
+  const box=(X,Y,w,bg,k,v,l)=>{rr(X,Y,w,120,24);x.fillStyle=bg;x.fill();x.fillStyle=k;fit(v,700,w-50,44);x.fillText(v,X+26,Y+46);x.fillStyle='#4b5670';fit(l,400,w-50,28);x.fillText(l,X+26,Y+90)};
+  return {S,P,c,x,F,rr,fit,cta,box};
+}
+function shareCanvas(t,logo){
+  const {S,P,c,x,F,rr,fit,cta,box}=shareBase(logo),{nm,dt}=nameDate(t),kind=t.dpp?'DPP':'TEST',soon=!pubNow(t)&&t.publishAt>0;let g;
   // white card
   rr(P-20,230,S-2*P+40,650,44);x.fillStyle='#fff';x.fill();
   const lab=numTxt(t)||kind;F(700,38);const lw=x.measureText(lab).width+56;
@@ -660,27 +667,45 @@ function shareCanvas(t,logo){
   x.fillStyle='#0c1330';F(700,n);L.forEach(l=>{x.fillText(l,P+20,y);y+=n*1.2});
   if(day){x.fillStyle='#4b5670';F(400,36);x.fillText(day,P+20,y+2)}
   // details
-  const box=(X,Y,w,bg,k,v,l)=>{rr(X,Y,w,120,24);x.fillStyle=bg;x.fill();x.fillStyle=k;fit(v,700,w-50,44);x.fillText(v,X+26,Y+46);x.fillStyle='#4b5670';F(400,28);x.fillText(l,X+26,Y+90)};
   const hw=(W-24)/2,q=t.questions.length;
   box(P+20,590,hw,'#ece3ff','#4c1d95',q+' Question'+(q===1?'':'s'),'To solve');
   box(P+44+hw,590,hw,'#dcecff','#0b4aa8',t.dpp?'No time limit':durMin(t)+' min',t.dpp?'Practice at your pace':'Duration');
   const D=[];if(soon)D.push(['Starts',shWhen(t.publishAt),'#d9fbe8','#0a6b35']);if(!t.dpp&&t.deadline)D.push(['Deadline',shWhen(t.deadline),'#ffe3ea','#b00d38']);
   if(!D.length)D.push([t.dpp?'Daily Practice Problems':'No deadline','Open now','#d9fbe8','#0a6b35']);
   const bw=(W-24*(D.length-1))/D.length;D.forEach((d,i)=>box(P+20+i*(bw+24),730,bw,d[2],d[3],d[1],d[0]));
-  // call to action
-  rr(P-20,920,S-2*P+40,104,52);g=x.createLinearGradient(P,0,S-P,0);g.addColorStop(0,'#17a34a');g.addColorStop(1,'#067a33');x.fillStyle=g;x.fill();
-  x.fillStyle='#fff';x.textAlign='center';F(700,40);x.fillText('Tap the link below to '+(soon?'open':'start')+' the '+(t.dpp?'DPP':'test'),S/2,974);
+  cta('Tap the link below to '+(soon?'open':'start')+' the '+(t.dpp?'DPP':'test'));
+  return c;
+}
+// Share image for the app itself
+function appCanvas(logo,sir){
+  const {S,P,c,x,F,rr,fit,cta,box}=shareBase(logo),W=S-2*P-40,hw=(W-24)/2;
+  rr(P-20,230,S-2*P+40,650,44);x.fillStyle='#fff';x.fill();
+  // photo cut to a circle, keeping its proportions
+  const R=125,cx=P+20+R,cy=400,k=Math.min(sir.width,sir.height);
+  x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();x.fillStyle='#eef2fb';x.fill();x.drawImage(sir,(sir.width-k)/2,0,k,k,cx-R,cy-R,2*R,2*R);x.restore();
+  x.beginPath();x.arc(cx,cy,R,0,7);x.lineWidth=8;x.strokeStyle='#d5dff2';x.stroke();
+  const X=P+2*R+60,w=S-P-20-X;
+  x.fillStyle='#0c1330';fit('Science, Maths & Physics',700,w,60);x.fillText('Science, Maths & Physics',X,345);
+  x.fillStyle='#4b5670';F(400,36);x.fillText('CBSE | JEE & NEET',X,408);
+  x.fillStyle='#0b57c4';const cl='IX, X: Science & Maths  |  XI, XII: Physics';fit(cl,700,w,34);x.fillText(cl,X,464);
+  box(P+20,590,hw,'#dcecff','#0b4aa8','DPP','Daily practice problems');box(P+44+hw,590,hw,'#ece3ff','#4c1d95','Tests','With a timer');
+  box(P+20,730,hw,'#ffe9dc','#a33f0e','My progress','Your scores and report');box(P+44+hw,730,hw,'#d9fbe8','#0a6b35','Answers','Shown after you submit');
+  cta('Tap the link below to open the app');
   return c;
 }
 let shD=null;
 async function share(id){
   const t=tests.find(x=>x.id===id);if(!t)return;
+  const url=BASE+'#'+id,lab=numTxt(t);
+  await shareOut([SLOGO],im=>shareCanvas(t,im),lab||(t.dpp?'DPP':'Test'),url,'*'+(lab?lab+': ':'')+nameDate(t).nm+'*\n👇 Tap to open the '+(t.dpp?'DPP':'test')+'\n'+url);
+}
+const shareApp=()=>shareOut([SLOGO,TEACHER],appCanvas,'The Wave Academy',BASE,'*The Wave Academy*\nBy Parmod Sir\nClass IX, X: Science & Maths\nClass XI, XII: Physics\n👇 Tap to open the app\n'+BASE);
+async function shareOut(pics,draw,name,url,text){
   try{
-    const im=new Image();im.src=SLOGO;
-    await Promise.all([im.decode(),document.fonts.load('700 38px LB'),document.fonts.load('30px LB')]);
-    const c=shareCanvas(t,im),blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92));
-    const url=BASE+'#'+id,lab=numTxt(t),name=(lab||(t.dpp?'DPP':'Test'));
-    shD={id,url,src:c.toDataURL('image/jpeg',.92),file:new File([blob],name+'.jpg',{type:'image/jpeg'}),text:'*'+(lab?lab+': ':'')+nameDate(t).nm+'*\n👇 Tap to open the '+(t.dpp?'DPP':'test')+'\n'+url};
+    const im=pics.map(p=>{const i=new Image();i.src=p;return i});
+    await Promise.all([...im.map(i=>i.decode()),document.fonts.load('700 38px LB'),document.fonts.load('30px LB')]);
+    const c=draw(...im),blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92));
+    shD={url,src:c.toDataURL('image/jpeg',.92),file:new File([blob],name+'.jpg',{type:'image/jpeg'}),text};
   }catch(e){return alert('Could not make the image: '+(e.message||e))}
   if(!await shareSend())sharePage();
 }
@@ -733,7 +758,7 @@ setInterval(()=>{lockTick();teacherTick()},1000);document.addEventListener('visi
 const excl=t=>regAsg(t)&&!(pubNow(t)&&mySecs().includes(t.section));
 const over=t=>{const d=dueAt(t);return !!d&&Date.now()>d};
 function timeOver(){h('<div class="card" style="text-align:center"><div class="big" style="color:var(--bad)">Time Over!!!</div><p class="mut">This test is no longer available.</p></div><button onclick="home()">Back</button>')}
-const lob=()=>`<div style="margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="bg" onclick="logout()" style="width:100%;height:52px;margin:0;padding:0;font-size:16px">Logout</button><button id="srf" onclick="hardRefresh()" style="width:100%;height:52px;margin:0;padding:0;font-size:16px;background:linear-gradient(145deg,#2f7cf6,#1748b8);color:#fff;border:1px solid #0d3a9a;border-radius:14px;font-weight:700;box-shadow:0 4px 12px rgba(23,72,184,.45)">⟳ ${REFRESH}</button></div>`;
+const lob=()=>`${isTeacher||dppMode||indOn?'':'<button class="gold" style="width:100%;padding:13px;margin-top:22px" onclick="shareApp()">📤 Share app</button>'}<div style="margin-top:${isTeacher||dppMode||indOn?26:10}px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="bg" onclick="logout()" style="width:100%;height:52px;margin:0;padding:0;font-size:16px">Logout</button><button id="srf" onclick="hardRefresh()" style="width:100%;height:52px;margin:0;padding:0;font-size:16px;background:linear-gradient(145deg,#2f7cf6,#1748b8);color:#fff;border:1px solid #0d3a9a;border-radius:14px;font-weight:700;box-shadow:0 4px 12px rgba(23,72,184,.45)">⟳ ${REFRESH}</button></div>`;
 const subTabs=()=>isSub(sec)?`<div class="tabg" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">${[['Science','💡 Science'],['Maths','📐 Maths']].map(a=>`<button class="gold ${subj===a[0]?'on':''}" style="padding:12px 2px;font-size:18.4px" onclick="subj='${a[0]}';home()">${a[1]}</button>`).join('')}</div>`:'';
 let rawTests=[],schedT=null,lastSig='',numBusy=false;
 const numTxt=t=>t.num>0?(t.dpp?'DPP_':'Test_')+String(t.num).padStart(2,'0'):'';
@@ -1033,7 +1058,7 @@ function home(){normMine();wmOn=false;liveStop();
   if(sec===null){
     let o=hd+banner();
     o+=`<div class="sgr">${SECS.concat(tests.some(t=>!t.section)?['Other']:[]).map(s=>`<div class="card opt" onclick="flipOpen('${s}')">${sic(s)}<h2>${s}</h2></div>`).join('')}</div>`;
-    return h(o+`<button class="gold" style="width:100%;padding:13px;margin-top:6px" onclick="indAdm=true;indList=null;home()">👤 Individual classes</button><button class="gold" style="width:100%;padding:13px;margin-top:8px" onclick="pdAdm=true;pdList=null;home()">🕒 Pending approvals${pdBadge()}</button><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px"><button class="bg" onclick="allStudents()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px">All students</button><button class="bg" onclick="logout()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px">Logout</button><button onclick="hardRefresh()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px;background:linear-gradient(145deg,#2f7cf6,#1748b8);color:#fff;border:1px solid #0d3a9a;border-radius:14px;font-weight:700;box-shadow:0 4px 12px rgba(23,72,184,.45)">${REFRESH}</button></div>`);
+    return h(o+`<div style="display:grid;grid-template-columns:1.45fr 1fr;gap:8px;margin-top:6px"><button class="gold" style="width:100%;margin:0;padding:13px 4px" onclick="indAdm=true;indList=null;home()">👤 Individual classes</button><button class="gold" style="width:100%;margin:0;padding:13px 4px" onclick="shareApp()">📤 Share app</button></div><button class="gold" style="width:100%;padding:13px;margin-top:8px" onclick="pdAdm=true;pdList=null;home()">🕒 Pending approvals${pdBadge()}</button><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px"><button class="bg" onclick="allStudents()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px">All students</button><button class="bg" onclick="logout()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px">Logout</button><button onclick="hardRefresh()" style="width:100%;height:52px;margin:0;padding:0;font-size:14px;background:linear-gradient(145deg,#2f7cf6,#1748b8);color:#fff;border:1px solid #0d3a9a;border-radius:14px;font-weight:700;box-shadow:0 4px 12px rgba(23,72,184,.45)">${REFRESH}</button></div>`);
   }
   const tb=(k,l)=>`<button class="gold ${stab===k?'on':''}" style="padding:12px 2px;min-width:0;white-space:nowrap;font-size:${isVidSec(sec)&&isTeacher?11:14}px" onclick="setTab('${k}')">${l}</button>`;
   const ts=sortT(indOn?tests.filter(t=>isInd(t)):tests.filter(t=>(t.section||'Other')===sec&&(isTeacher||!isInd(t)||regAsg(t))&&(!isSub(sec)||(t.subject||'Science')===subj)&&(isTeacher||!excl(t))&&(!dppOn()||(dppMode==='dpp')===!!t.dpp)&&(isTeacher||(t.dpp?myAcc.dpp!==false:myAcc.tests!==false))&&(!(isTeacher&&isVidSec(sec))||(stab==='dpp')===!!t.dpp)));
