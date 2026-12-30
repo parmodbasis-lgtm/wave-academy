@@ -221,6 +221,7 @@ img[style*="border-radius:50%"][width="96"],img[style*="border-radius:50%"][widt
 .drw thead tr>th:first-child{z-index:2;font-size:14px}.drw small{display:block;margin-top:2px;font-size:11px;font-weight:400;color:#6b7280}
 .drw i,.drk i{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;box-sizing:border-box;border:1.5px solid #cbd5e1;border-radius:7px;background:#f1f5f9;color:#475569;font-size:17px;font-style:normal;font-weight:800;line-height:1}
 .drw i.y,.drk i.y{border-color:#15803d;background:#dcfce7;color:#15803d}.drw i.n,.drk i.n{border-color:#dc2626;background:#fee2e2;color:#b91c1c}
+#app .drs{display:block;margin:6px 0 0;padding:6px 10px!important;font-size:12px;border-radius:8px!important}
 .drk{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.drk i{width:22px;height:22px;font-size:13px}.drk i+i,.drk i:not(:first-child){margin-left:8px}
 /* Red number on "Pending approvals" */
 .pdn{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;box-sizing:border-box;margin:-4px 0 -4px 10px;padding:0 7px;border:2px solid #fff;border-radius:99px;background:#dc2626;color:#fff;font-size:14px;font-weight:800;line-height:1;vertical-align:middle}.pdn[hidden]{display:none}
@@ -295,7 +296,7 @@ function wmApply(){let w=document.getElementById('wm');const on=false;
 ['copy','cut','contextmenu','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(!isTeacher&&uid&&!/^(INPUT|TEXTAREA)$/.test((e.target||{}).tagName||''))e.preventDefault()}));
 const barHtml=()=>`<div style="position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:8px 6px;margin:0 -4px 8px;background:rgba(40,12,0,.8);border-bottom:1px solid rgba(255,226,122,.35)"><img src="${SLOGO}" alt="" width="38" height="38" style="border-radius:50%;background:#fff;flex:none"><b style="font-family:Georgia,serif;color:#ffe27a;font-size:17px;white-space:nowrap">The Wave Academy</b></div>`;
 const fitHdr=()=>document.querySelectorAll('.hdrt').forEach(e=>{let f=30;e.style.fontSize=f+'px';while(e.scrollWidth>e.clientWidth&&f>14){f-=1;e.style.fontSize=f+'px'}});
-const VER='30-Dec-C',REFRESH=`Refresh<span class="rfv">Version ${VER}</span>`;
+const VER='30-Dec-D',REFRESH=`Refresh<span class="rfv">Version ${VER}</span>`;
 const fitRoot=()=>{const m=$app.classList,e=document.scrollingElement;m.remove('tight');const over=e.scrollHeight-e.clientHeight;if(uid&&viewKind==='root'&&over>0&&over<=50)m.add('tight')};
 const h=(html)=>{$app.innerHTML=('')+html;window.scrollTo(0,0);fitWT();fitHdr();viewKind=rootNext||'sub';rootNext=null;fitRoot();try{wmApply()}catch(e){}try{const f=document.getElementById('rfb');if(f)f.remove()}catch(e){}if(uid)hideLg()};
 let lastBack=0;
@@ -636,7 +637,7 @@ function shareBase(logo){
   x.fillStyle='#fff';fit('The Wave Academy',700,S-2*P-160,64);x.fillText('The Wave Academy',P+160,104);
   x.fillStyle='#bcd6ff';F(400,30);x.fillText('By Parmod Sir',P+162,158);
   // green line at the bottom that points to the link
-  const cta=s=>{rr(P-20,920,S-2*P+40,104,52);const g=x.createLinearGradient(P,0,S-P,0);g.addColorStop(0,'#17a34a');g.addColorStop(1,'#067a33');x.fillStyle=g;x.fill();x.fillStyle='#fff';x.textAlign='center';F(700,40);x.fillText(s,S/2,974);x.textAlign='left'};
+  const cta=s=>{rr(P-20,920,S-2*P+40,104,52);const g=x.createLinearGradient(P,0,S-P,0);g.addColorStop(0,'#17a34a');g.addColorStop(1,'#067a33');x.fillStyle=g;x.fill();x.fillStyle='#fff';x.textAlign='center';fit(s,700,S-2*P-20,40);x.fillText(s,S/2,974);x.textAlign='left'};
   const box=(X,Y,w,bg,k,v,l)=>{rr(X,Y,w,120,24);x.fillStyle=bg;x.fill();x.fillStyle=k;fit(v,700,w-50,44);x.fillText(v,X+26,Y+46);x.fillStyle='#4b5670';fit(l,400,w-50,28);x.fillText(l,X+26,Y+90)};
   return {S,P,c,x,F,rr,fit,cta,box};
 }
@@ -691,12 +692,50 @@ async function share(id){
   await shareOut([SLOGO],im=>shareCanvas(t,im),lab||(t.dpp?'DPP':'Test'),url,'*'+(lab?lab+': ':'')+nameDate(t).nm+'*\n👇 Tap to open the '+(t.dpp?'DPP':'test')+'\n'+url);
 }
 const shareApp=()=>shareOut([SLOGO,TEACHER],appCanvas,'The Wave Academy',BASE,'*The Wave Academy*\nBy Parmod Sir\nClass IX, X: Science & Maths\nClass XI, XII: Physics\n👇 Tap to open the app\n'+BASE);
-async function shareOut(pics,draw,name,url,text){
+// DPP report of one student for the parents: how many are done and how many are left
+let repS={};   // student id -> {name, photo, cls, done, pend, miss} of the page that is open
+function repAdd(id,s,cls,L,isDone){
+  const d={id,name:s.name||'Student',photo:isPhoto(s.photo)?s.photo:'',cls,off:!!s.acc&&s.acc.dpp===false,done:0,pend:0,miss:0};
+  L.forEach(t=>{const rs=(t.resch||{})[id],end=rs?rs.until:t.deadline;d[isDone(t)?'done':end&&end<Date.now()?'miss':'pend']++});
+  repS[id]=d;
+}
+function repCanvas(d,logo,ph){
+  const {S,P,c,x,F,rr,fit,cta}=shareBase(logo),W=S-2*P-40,tot=d.done+d.pend+d.miss;
+  rr(P-20,230,S-2*P+40,650,44);x.fillStyle='#fff';x.fill();
+  const R=80,cx=P+20+R,cy=350;
+  x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();x.fillStyle='#0b57c4';x.fill();
+  if(ph)x.drawImage(ph,cx-R,cy-R,2*R,2*R);
+  else{x.fillStyle='#fff';x.textAlign='center';F(700,84);x.fillText([...d.name.trim()][0].toUpperCase(),cx,cy+5);x.textAlign='left'}
+  x.restore();
+  const X=cx+R+36,w=S-P-20-X;let nm=d.name;
+  x.fillStyle='#0c1330';fit(nm,700,w,58);while(nm.length>2&&x.measureText(nm).width>w)nm=nm.replace(/.…?$/u,'')+'…';x.fillText(nm,X,305);
+  x.fillStyle='#0b57c4';fit(d.cls,700,w,34);x.fillText(d.cls,X,360);
+  x.fillStyle='#4b5670';F(400,32);x.fillText('DPP report · '+dppDate(Date.now()),X,408);
+  // the numbers
+  const B=[[d.done,'Completed','#d9fbe8','#0a6b35'],[d.pend,'Pending','#ffe9dc','#a33f0e']];if(d.miss)B.push([d.miss,'Time over','#eceff5','#475569']);
+  const bw=(W-24*(B.length-1))/B.length;
+  B.forEach(([n,l,bg,k],i)=>{const bx=P+20+i*(bw+24);rr(bx,470,bw,220,30);x.fillStyle=bg;x.fill();x.fillStyle=k;x.textAlign='center';F(700,120);x.fillText(n,bx+bw/2,562);F(700,36);x.fillText(l,bx+bw/2,650);x.textAlign='left'});
+  // progress bar
+  x.fillStyle='#0c1330';F(700,36);x.fillText(d.done+' of '+tot+' DPPs done',P+20,748);
+  x.textAlign='right';x.fillText(Math.round(d.done/tot*100)+'%',S-P-20,748);x.textAlign='left';
+  rr(P+20,790,W,36,18);x.fillStyle='#dbe4f5';x.fill();
+  if(d.done){rr(P+20,790,Math.max(36,W*d.done/tot),36,18);x.fillStyle='#16a34a';x.fill()}
+  cta(d.pend?'Please complete the pending DPP'+(d.pend===1?'':'s'):d.miss?'No DPP is pending':'All DPPs completed. Well done!');
+  return c;
+}
+function shareReport(id,back){
+  const d=repS[id];if(!d)return;
+  if(d.off)return toast('DPP is turned off for this student');
+  if(!(d.done+d.pend+d.miss))return toast('No DPP has been given to this student yet');
+  shareOut(d.photo?[SLOGO,d.photo]:[SLOGO],(l,ph)=>repCanvas(d,l,ph),'DPP report - '+d.name.replace(/[\\/:*?"<>|]/g,' ').trim(),'',
+    '*DPP report: '+d.name+'*\n'+d.cls+'\n'+dppDate(Date.now())+'\n\n✅ Completed: '+d.done+'\n⏳ Pending: '+d.pend+(d.miss?'\n⌛ Time over: '+d.miss:'')+'\n\nParmod Sir, The Wave Academy',back);
+}
+async function shareOut(pics,draw,name,url,text,back='home()'){
   try{
     const im=pics.map(p=>{const i=new Image();i.src=p;return i});
     await Promise.all([...im.map(i=>i.decode()),document.fonts.load('700 38px LB'),document.fonts.load('30px LB')]);
     const c=draw(...im),blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92));
-    shD={url,src:c.toDataURL('image/jpeg',.92),file:new File([blob],name+'.jpg',{type:'image/jpeg'}),text};
+    shD={url,src:c.toDataURL('image/jpeg',.92),file:new File([blob],name+'.jpg',{type:'image/jpeg'}),text,back};
   }catch(e){return alert('Could not make the image: '+(e.message||e))}
   if(!await shareSend())sharePage();
 }
@@ -708,7 +747,7 @@ async function shareSend(){
 }
 function sharePage(){
   const can=navigator.canShare&&navigator.canShare({files:[shD.file],text:shD.text});
-  h(`<button class="sec" onclick="home()">← Back</button><h1 style="margin-top:12px">Share</h1><div class="card"><img src="${shD.src}" alt="Image with the details" style="display:block;width:100%;border-radius:12px"><input type="text" id="lk" value="${esc(shD.url)}" readonly onclick="this.select()" style="margin:12px 0"><div class="row">${can?'<button onclick="shareSend()">Share image + link</button>':`<a href="${shD.src}" download="${esc(shD.file.name)}"><button>Download image</button></a><button onclick="window.open('https://wa.me/?text='+encodeURIComponent(shD.text),'_blank')">WhatsApp link</button>`}<button class="sec" onclick="copyLink()">Copy link</button></div><p class="mut" id="cm"></p></div>`);
+  h(`<button class="sec" onclick="${shD.back}">← Back</button><h1 style="margin-top:12px">Share</h1><div class="card"><img src="${shD.src}" alt="Image with the details" style="display:block;width:100%;border-radius:12px">${shD.url?`<input type="text" id="lk" value="${esc(shD.url)}" readonly onclick="this.select()" style="margin:12px 0">`:''}<div class="row" style="margin-top:12px">${can?`<button onclick="shareSend()">Share image${shD.url?' + link':''}</button>`:`<a href="${shD.src}" download="${esc(shD.file.name)}"><button>Download image</button></a><button onclick="window.open('https://wa.me/?text='+encodeURIComponent(shD.text),'_blank')">WhatsApp ${shD.url?'link':'message'}</button>`}${shD.url?'<button class="sec" onclick="copyLink()">Copy link</button>':''}</div><p class="mut" id="cm"></p></div>`);
 }
 function copyLink(){
   const i=document.getElementById('lk'),m=document.getElementById('cm');i.select();
@@ -1637,8 +1676,9 @@ async function stuDetail(id){
     const s=ud.data(),res={},alls={},rta={};r.docs.forEach(d=>{const x=d.data();(alls[x.testId]=alls[x.testId]||[]).push(nr(x))});Object.keys(alls).forEach(k=>{alls[k]=[latestOf(alls[k])];res[k]=alls[k][0]});
     try{(await db.collection('retakes').where('uid','==',id).get()).docs.forEach(d=>{rta[d.data().testId]=d.data().allowed||1})}catch(e){}
     const secsOf=[s.sec].concat(Array.isArray(s.extra)?s.extra:[]),ts=tests.filter(t=>secsOf.includes(t.section)&&pubNow(t)),tk=ts.filter(t=>res[t.id]);
+    repS={};repAdd(id,s,secsOf.filter(Boolean).join(', '),ts.filter(t=>t.dpp),t=>!!res[t.id]);
     const avg=tk.length?Math.round(tk.reduce((q,t)=>q+res[t.id].score/res[t.id].total*100,0)/tk.length):0;
-    let o=`<button class="sec" onclick="stuBack()">← Back</button><div class="avh">${avatar(id,s)}<div style="min-width:0"><h1 style="margin:0">${esc(s.name)}</h1><p class="mut" style="margin:2px 0 8px;overflow-wrap:anywhere">${esc(s.email)} · ${esc(s.sec||'No class yet')}</p><div class="row"><button class="sec" onclick="photoPick('${id}')">📷 ${isPhoto(s.photo)?'Change photo':'Add photo'}</button>${isPhoto(s.photo)?`<button class="sec" onclick="photoSave('${id}','')">Remove</button>`:''}</div></div></div><div class="row" style="gap:10px;flex-wrap:nowrap">${box(tk.length+'/'+ts.length,'Tests taken')}${box(avg+'%','Average')}</div><div class="card"><label class="mut">Move to class</label><select onchange="moveStu('${id}',this.value)">${Object.values(CLS).includes(s.sec)?'':'<option value="" disabled selected>Choose class</option>'}${Object.keys(CLS).map(c=>`<option ${CLS[c]===s.sec?'selected':''}>${c}</option>`).join('')}</select></div><div class="card"><label class="mut">Student name</label><input type="text" id="sn" value="${esc(s.name||'')}" placeholder="Full name"><button class="sec" style="margin-top:8px" onclick="saveName('${id}')">Save name</button></div>${accessCard(id,s)}${statCard(id,s)}${extraCard(id,s)}${isVidSec(s.sec)?accCard(id,ad&&ad.exists?ad.data():{}):''}<div class="card"><label class="mut">Password</label><button class="sec" onclick="sendReset('${esc(s.email)}')">Send password reset email</button><p id="rsm" class="mut" style="margin:6px 0 0"></p></div>`;
+    let o=`<button class="sec" onclick="stuBack()">← Back</button><div class="avh">${avatar(id,s)}<div style="min-width:0"><h1 style="margin:0">${esc(s.name)}</h1><p class="mut" style="margin:2px 0 8px;overflow-wrap:anywhere">${esc(s.email)} · ${esc(s.sec||'No class yet')}</p><div class="row"><button class="sec" onclick="photoPick('${id}')">📷 ${isPhoto(s.photo)?'Change photo':'Add photo'}</button>${isPhoto(s.photo)?`<button class="sec" onclick="photoSave('${id}','')">Remove</button>`:''}</div></div></div><button class="gold" style="width:100%;padding:13px;margin:0 0 12px" onclick="shareReport('${id}','stuDetail(\\'${id}\\')')">📤 Share DPP report</button><div class="row" style="gap:10px;flex-wrap:nowrap">${box(tk.length+'/'+ts.length,'Tests taken')}${box(avg+'%','Average')}</div><div class="card"><label class="mut">Move to class</label><select onchange="moveStu('${id}',this.value)">${Object.values(CLS).includes(s.sec)?'':'<option value="" disabled selected>Choose class</option>'}${Object.keys(CLS).map(c=>`<option ${CLS[c]===s.sec?'selected':''}>${c}</option>`).join('')}</select></div><div class="card"><label class="mut">Student name</label><input type="text" id="sn" value="${esc(s.name||'')}" placeholder="Full name"><button class="sec" style="margin-top:8px" onclick="saveName('${id}')">Save name</button></div>${accessCard(id,s)}${statCard(id,s)}${extraCard(id,s)}${isVidSec(s.sec)?accCard(id,ad&&ad.exists?ad.data():{}):''}<div class="card"><label class="mut">Password</label><button class="sec" onclick="sendReset('${esc(s.email)}')">Send password reset email</button><p id="rsm" class="mut" style="margin:6px 0 0"></p></div>`;
     ts.forEach(t=>{const x=res[t.id],L=alls[t.id]||[],pend=x&&(rta[t.id]||1)>genOf(x);o+=`<div class="card"><div class="row sp"><b>${esc(tName(t))}${L.length>1?' · Attempt '+L.length:''}</b><span>${x?x.score+'/'+x.total:'<span style="color:var(--bad)">Not attempted</span>'}</span></div>${x?`<div class="mut">${new Date(x.at).toLocaleString()}</div>${L.length>1?`<div class="mut">${L.map((r,i)=>'Attempt '+(i+1)+': '+r.score+'/'+r.total).join(' · ')}</div>`:''}${bar(Math.round(x.score/x.total*100))}${timeChips(t,x)}<div style="margin-top:8px">${pend?`<span style="color:var(--ac)">🔁 Reassigned – waiting</span> <button class="sec" onclick="reassignSt('${t.id}','${id}',${genOf(x)},false)">Cancel</button>`:`<button class="sec" onclick="reassignSt('${t.id}','${id}',${genOf(x)},true)">🔁 Reassign test</button>`}</div>`:''}</div>`});
     if(stuAll){o+=`<div class="card"><h2 style="margin-top:0">Delete student</h2><p class="mut" style="margin:0 0 8px">Removes the student and all their results permanently.</p><button class="del" onclick="userDel('${id}')">Delete student</button></div>`;rootNext='stu'}
     h(o);
@@ -2379,8 +2419,9 @@ async function dppReport(){
     if(!L.length||!S.length)return h(top+`<div class="card mut">${L.length?'No students have joined this class yet.':'No published DPPs in this class yet.'}</div>`);
     const cell=(s,t)=>done.has(s.id+'|'+t.id)?'<i class="y" role="img" aria-label="Completed">✓</i>':s.acc&&s.acc.dpp===false?'<i role="img" aria-label="DPP is off">–</i>':'<i class="n" role="img" aria-label="Not completed">✗</i>';
     const off=S.some(s=>s.acc&&s.acc.dpp===false);
+    repS={};S.forEach(s=>repAdd(s.id,s,sc+(sj?' · '+sj:''),L,t=>done.has(s.id+'|'+t.id)));
     h(top+`<p class="mut">${esc(sc)}${sj?' · '+esc(sj):''} · ${S.length} student${S.length===1?'':'s'} · ${L.length} DPP${L.length===1?'':'s'}</p><p class="mut drk"><i class="y">✓</i> Completed <i class="n">✗</i> Not completed${off?' <i>–</i> DPP off':''}</p>
-    <div class="drw" tabindex="0" role="region" aria-label="DPP report table"><table><thead><tr><th scope="col">Student</th>${L.map(t=>`<th scope="col" title="${esc(tName(t))}">DPP<b>${t.num?String(t.num).padStart(2,'0'):'–'}</b></th>`).join('')}</tr></thead><tbody>${S.map(s=>`<tr><th scope="row">${esc(s.name||'Student')}<small>${L.filter(t=>done.has(s.id+'|'+t.id)).length} of ${L.length} done</small></th>${L.map(t=>`<td>${cell(s,t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+    <div class="drw" tabindex="0" role="region" aria-label="DPP report table"><table><thead><tr><th scope="col">Student</th>${L.map(t=>`<th scope="col" title="${esc(tName(t))}">DPP<b>${t.num?String(t.num).padStart(2,'0'):'–'}</b></th>`).join('')}</tr></thead><tbody>${S.map(s=>`<tr><th scope="row">${esc(s.name||'Student')}<small>${L.filter(t=>done.has(s.id+'|'+t.id)).length} of ${L.length} done</small><button class="drs" onclick="shareReport('${s.id}','dppReport()')" aria-label="Share the DPP report of ${esc(s.name||'Student')}">📤 Share</button></th>${L.map(t=>`<td>${cell(s,t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
   }catch(e){if(document.getElementById('drl'))h(top+'<div class="card">Could not load the report: '+esc(e.message||e)+'</div>')}
 }
 let rcache=null,rfil='all';
