@@ -296,7 +296,7 @@ function wmApply(){let w=document.getElementById('wm');const on=false;
 ['copy','cut','contextmenu','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(!isTeacher&&uid&&!/^(INPUT|TEXTAREA)$/.test((e.target||{}).tagName||''))e.preventDefault()}));
 const barHtml=()=>`<div style="position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:8px 6px;margin:0 -4px 8px;background:rgba(40,12,0,.8);border-bottom:1px solid rgba(255,226,122,.35)"><img src="${SLOGO}" alt="" width="38" height="38" style="border-radius:50%;background:#fff;flex:none"><b style="font-family:Georgia,serif;color:#ffe27a;font-size:17px;white-space:nowrap">The Wave Academy</b></div>`;
 const fitHdr=()=>document.querySelectorAll('.hdrt').forEach(e=>{let f=30;e.style.fontSize=f+'px';while(e.scrollWidth>e.clientWidth&&f>14){f-=1;e.style.fontSize=f+'px'}});
-const VER='30-Dec-D',REFRESH=`Refresh<span class="rfv">Version ${VER}</span>`;
+const VER='02-Jan-A',REFRESH=`Refresh<span class="rfv">Version ${VER}</span>`;
 const fitRoot=()=>{const m=$app.classList,e=document.scrollingElement;m.remove('tight');const over=e.scrollHeight-e.clientHeight;if(uid&&viewKind==='root'&&over>0&&over<=50)m.add('tight')};
 const h=(html)=>{$app.innerHTML=('')+html;window.scrollTo(0,0);fitWT();fitHdr();viewKind=rootNext||'sub';rootNext=null;fitRoot();try{wmApply()}catch(e){}try{const f=document.getElementById('rfb');if(f)f.remove()}catch(e){}if(uid)hideLg()};
 let lastBack=0;
@@ -381,7 +381,7 @@ function init(){
       if(!isTeacher){try{(await db.collection('retakes').where('uid','==',uid).get()).docs.forEach(d=>{const x=d.data();allowed[x.testId]=x.allowed||1})}catch(e){}}
       if(!isTeacher)sec=mySec;
       if(!isTeacher&&myExpires>0&&Date.now()>=myExpires){expiredMode=true;const ds=await Promise.all(Object.keys(mine).map(id=>db.collection('tests').doc(id).get().catch(()=>null)));tests=ds.filter(d=>d&&d.exists).map(d=>subDpp({id:d.id,...d.data()}));loaded=true;if(!openHash())home();return}
-      const col=db.collection('tests'),upd=()=>{const mp=new Map();[].concat(...Object.values(parts)).forEach(x=>mp.set(x.id,x));rawTests=[...mp.values()].sort((a,b)=>b.created-a.created).map(subDpp);applyVis();const sig=rawTests.map(t=>[t.id,t.published,t.publishAt,t.deadline,(t.assigned||[]).join(),(t.indiv||[]).join(),t.title,t.section,t.subject,(t.questions||[]).length,!!t.autoSub,JSON.stringify((t.resch||{})[uid]||0)].join('~')).join('|');if(loaded&&sig===lastSig)return;lastSig=sig;const go=()=>{if(!timer&&!draft){const y=window.scrollY;if(!openHash())home();window.scrollTo(0,y)}};if(loaded&&!isTeacher&&!timer)refreshMine().then(go);else go();if(!isTeacher)autoLeft()},parts={},fail=()=>h('<div class="card">Could not load tests.</div>');
+      const col=db.collection('tests'),upd=()=>{const mp=new Map();[].concat(...Object.values(parts)).forEach(x=>mp.set(x.id,x));rawTests=[...mp.values()].sort((a,b)=>b.created-a.created).map(subDpp);applyVis();const sig=rawTests.map(t=>[t.id,t.published,t.publishAt,t.deadline,(t.assigned||[]).join(),(t.indiv||[]).join(),t.title,t.section,t.subject,(t.questions||[]).length,!!t.autoSub,!!t.dpp,t.concept||'',JSON.stringify((t.resch||{})[uid]||0)].join('~')).join('|');if(loaded&&sig===lastSig)return;lastSig=sig;const go=()=>{if(!timer&&!draft){const y=window.scrollY;if(!openHash())home();window.scrollTo(0,y)}};if(loaded&&!isTeacher&&!timer)refreshMine().then(go);else go();if(!isTeacher)autoLeft()},parts={},fail=()=>h('<div class="card">Could not load tests.</div>');
       if(isTeacher){const us=col.orderBy('created','desc').onSnapshot(s=>{parts.all=s.docs.map(d=>({id:d.id,...d.data()}));setTimeout(fixNums,500);parts.all.filter(t=>t.publishAt>0&&t.sched!==true).forEach(t=>{try{col.doc(t.id).update({sched:true}).catch(()=>{})}catch(e){}});upd()},fail),up=pdWatch();unsub=()=>{us();up()}}
       else{const us=mySecs().map(sc=>col.where('section','==',sc).where('published','==',true).onSnapshot(s=>{parts[sc]=s.docs.map(d=>({id:d.id,...d.data()}));upd()},fail));mySecs().forEach(sc=>us.push(col.where('section','==',sc).where('sched','==',true).onSnapshot(s=>{parts['sch'+sc]=s.docs.map(d=>({id:d.id,...d.data()}));upd()},()=>{})));us.push(col.where('assigned','array-contains',uid).onSnapshot(s=>{parts.asg=s.docs.map(d=>({id:d.id,...d.data()}));upd()},()=>{}));us.push(col.where('indiv','array-contains',uid).onSnapshot(s=>{parts.ind=s.docs.map(d=>({id:d.id,...d.data()}));upd()},()=>{}));unsub=()=>us.forEach(f=>f&&f())}
       loaded=true;if(!openHash())home();
@@ -904,7 +904,7 @@ function workTile(t){
     const left=opensAt(t)-Date.now();
     if(left<=120000)cd=`<span class="dt-d">Starts in</span><span class="cd dt-c" data-at="${opensAt(t)}">${cdTxt(left)}</span>`;
     else L.push((myRs(t)?'Rescheduled for you. ':'')+'Opens '+shortWhen(opensAt(t)));
-  }else if(st==='go')L.push(an+' of '+n+' answered'+(!t.dpp&&a.remaining>0?' · '+clk(a.remaining)+' left':''));
+  }else if(st==='go')L.push(an+' of '+n+' answered'+(!t.dpp&&a.remaining>0?' · '+clk(leftMs(t,a))+' left':''));
   else if(dueAt(t)&&st!=='dn')L.push((st==='ov'?'Closed ':'Till ')+shortWhen(dueAt(t)));
   if(pend&&done)L.push('🔁 Your teacher has reassigned this '+(t.dpp?'DPP':'test'));
   const fn=st==='lk'?`toast('This ${t.dpp?'DPP':'test'} has not opened yet')`:st==='ov'?`toast('Time over. This ${t.dpp?'DPP':'test'} is closed')`:pend?`start('${id}')`:`showReview('${id}')`;
@@ -1073,11 +1073,99 @@ function teacherTile(t){
   const chips=(pub&&t.publishAt>0&&t.published!==true?'<span class="bdg md">⏰ Published by schedule</span>':'')+(nA?`<span class="bdg pz">👤 Assigned to ${nA}</span>`:'')+(nI?`<span class="bdg pz">👤 Individual ${nI}</span>`:'');
   return `<div class="dt ad ${st}${op?' op':''}"><span class="dt-n"><small>${t.dpp?'DPP':'TEST'}</small>${!dr&&t.num>0?String(t.num).padStart(2,'0'):'–'}</span>
     <div class="dt-m"><button class="dt-b" aria-expanded="${op}" onclick="adTap(this,'${id}')"><b>${esc(nm)}</b>${L.map(x=>`<span class="dt-d">${esc(x)}</span>`).join('')}${chips}<span class="dt-a" style="display:block">${{pb:'Published',sc:'Scheduled',dr:'Draft'}[st]}</span></button></div>
-    <button class="tc-k" aria-label="More options" aria-expanded="false" onclick="tcMenu(this)">${TI.more}</button><div class="tc-m">${mi('Question Paper',`openPaper('${id}')`)}${mi('Answer Key',`paperPdf('${id}',true)`)}${dr?'':mi('Share',`share('${id}')`)}</div>
+    <button class="tc-k" aria-label="More options" aria-expanded="false" onclick="tcMenu(this)">${TI.more}</button><div class="tc-m">${mi('Question Paper',`openPaper('${id}')`)}${mi('Answer Key',`paperPdf('${id}',true)`)}${dr?'':mi('Share',`share('${id}')`)}${isSub(t.section)?'':mi(t.dpp?'Shift to Test':'Shift to DPP',`shiftOpen('${id}')`)}${mgList(t).length>1?mi(t.dpp?'Merge DPPs':'Merge tests',`mergeOpen('${id}')`):''}</div>
     <div class="tc-p"><div class="tc-g">${tile('sky',pub?TI.hide:TI.show,pub?'Unpublish':'Publish',`togglePub('${id}',${!pub})`)}${tile('yel',TI.edit,'Edit',`editTest('${id}')`)}${tile('red',TI.del,'Delete',`confirmDel('${id}')`)}
     <button class="tw p" onclick="schedOpen('${id}')">${TI.sched}<span>${t.publishAt>0?'Change Schedule':'Schedule'}</span></button>
     ${t.dpp?'':`<button class="ta" role="switch" aria-checked="${!!t.autoSub}" onclick="toggleAuto('${id}')">${t.autoSub?TI.lock:TI.pause}<span class="l">Auto-submit if student leaves</span><span class="sw" aria-hidden="true">${t.autoSub?'ON':'OFF'}</span></button>`}
     ${dr?'':`<button class="tr" onclick="results('${id}')">${TI.bars}<span>Result</span>${TI.go}</button>`}</div></div></div>`;
+}
+// ===== Shift a test to DPP or a DPP to test, and merge tests or DPPs =====
+// Shifting keeps the same saved test, so every student's answers stay with it; marks are worked out again from those answers (see nr)
+async function shiftOpen(id){
+  const t=tests.find(x=>x.id===id);if(!t||isSub(t.section))return;
+  h('<p class="mut">Loading…</p>');
+  let n=0;
+  try{n=new Set((await db.collection('results').where('testId','==',id).get()).docs.map(d=>d.data().uid)).size}
+  catch(e){return h('<div class="card">Could not load: '+esc(e.message||e)+'</div><button onclick="home()">Back</button>')}
+  const q=t.questions.length,neg=hasNeg(t),li=[];
+  if(t.dpp){
+    li.push('It moves from the DPP list to the Tests list, and the other DPP and test numbers adjust.');
+    if(neg)li.push('Marking becomes +4 for a correct answer and −1 for a wrong answer.');
+    if(n)li.push(`<b>${n} student${n===1?' has':'s have'} already done this DPP.</b> Their answers are kept`+(neg?', and their marks change to +4 / −1 marking.':'.'));
+    li.push('A student who is halfway keeps the saved answers and gets the full test time.');
+  }else{
+    li.push('It moves from the Tests list to the DPP list, and the other test and DPP numbers adjust.');
+    li.push('The time limit'+(t.deadline?' and the deadline ('+esc(shWhen(t.deadline))+') are':' is')+' removed, so students can do it at their own pace'+(t.deadline&&over(t)?', including those who missed the test.':'.'));
+    if(neg)li.push('There is no negative marking: 1 mark for each correct answer.');
+    if(n)li.push(`<b>${n} student${n===1?' has':'s have'} already taken this test.</b> Their answers are kept`+(neg?', and their marks change to 1 mark for each correct answer.':'.'));
+  }
+  h(`<button class="sec" onclick="home()">← Back</button><h1 style="margin-top:12px">Shift to ${t.dpp?'Test':'DPP'}?</h1><p class="mut">${esc(tName(t))} · ${q} question${q===1?'':'s'}</p><div class="card">${t.dpp?`<label class="mut" for="shm">Total time for the test (minutes)</label><input type="number" id="shm" min="1" value="${t.mins||q}"><label class="mut" for="shd">Available until (optional)</label><input type="datetime-local" id="shd" value="${t.deadline?lt(t.deadline):''}">`:''}<ul style="padding-left:18px;margin:6px 0;line-height:1.6">${li.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="row"><button id="shb" onclick="shiftSave('${id}')">Shift to ${t.dpp?'Test':'DPP'}</button><button class="sec" onclick="home()">Cancel</button></div>`);
+}
+async function shiftSave(id){
+  const t=tests.find(x=>x.id===id),b=document.getElementById('shb');if(!t||!b||b.disabled)return;
+  let d;
+  if(t.dpp){
+    const m=Math.round(+document.getElementById('shm').value),v=document.getElementById('shd').value,dl=v?new Date(v).getTime():0,nm=(t.concept||'').trim()||t.title||'Test';
+    if(!(m>=1))return alert('Please enter the time in minutes.');
+    if(dl&&dl<=(t.publishAt||0))return alert('The deadline must be after the publish time.');
+    if(dl&&dl<=Date.now()&&!confirm('This deadline is already over, so students cannot start the test. Continue?'))return;
+    d={dpp:false,title:t.dday?nm+' ('+dppDate(t.dday)+')':nm,mins:m,deadline:dl,autoSub:false};
+  }else{
+    const {nm,dt}=nameDate(t),p=dt.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/),ms=!dt?0:p?new Date(+p[3]<100?2000+ +p[3]:+p[3],p[2]-1,+p[1]).getTime():new Date(dt).getTime();
+    d={dpp:true,concept:nm,dday:ms||0,deadline:0,resch:{},autoSub:false};
+  }
+  b.disabled=true;
+  try{await db.collection('tests').doc(id).update(d)}catch(e){b.disabled=false;return alert('Could not shift: '+(e.message||e))}
+  if(isVidSec(t.section))stab=d.dpp?'dpp':'tests';
+  home();window.scrollTo(0,0);toast(d.dpp?'Shifted to DPP':'Shifted to Test');
+}
+let mg=null;
+const mgList=t=>tests.filter(x=>grpOf(x)===grpOf(t));
+const mgBtn=dpp=>mgList({section:sec,subject:subj,dpp}).length>1?`<button class="gold" style="width:100%;padding:13px;margin-top:8px" onclick="mergeOpen('',${dpp})">🔗 Merge ${dpp?'DPPs':'tests'}</button>`:'';
+function mergeOpen(id,dpp){
+  const t=id?tests.find(x=>x.id===id):{section:sec,subject:subj,dpp};if(!t)return;
+  const w=t.dpp?'DPP':'test',L=sortT(mgList(t));mg={t,ids:id?[id]:[],auto:'',busy:false};
+  h(`<button class="sec" onclick="home()">← Back</button><h1 style="margin-top:12px">Merge ${w}s</h1><p class="mut">Tick the ${w}s to join, in the order you want their questions. They become one new ${w}, saved as a draft.</p>
+  ${L.map(x=>{const n=x.questions.length,s=adState(x);return `<label class="card mgr" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin:6px 0;padding:10px 14px"><input type="checkbox" data-id="${x.id}" style="width:22px;height:22px;flex:none" ${mg.ids.includes(x.id)?'checked':''} onchange="mergeTog('${x.id}',this.checked)"><span style="flex:1;min-width:0;overflow-wrap:anywhere"><b>${esc(x.dpp&&x.num>0?tName(x):nameDate(x).nm)}</b><br><span class="mut">${n} question${n===1?'':'s'}${x.dpp?'':' · '+durMin(x)+' min'} · ${{pb:'Published',sc:'Scheduled',dr:'Draft'}[s]}</span></span><b class="mgn" aria-hidden="true" style="flex:none;min-width:30px;height:30px;line-height:30px;border-radius:50%;text-align:center;background:var(--ac);color:#fff;visibility:hidden"></b></label>`}).join('')}
+  <div class="card" style="margin-top:14px"><b id="mgs" aria-live="polite"></b><label class="mut" for="mgt" style="display:block;margin-top:8px">${t.dpp?'Topic':'Name'} of the new ${w}</label><input type="text" id="mgt">${t.dpp?`<label class="mut" for="mgd">Date</label><input type="date" id="mgd" value="${lt(Date.now()).slice(0,10)}">`:`<label class="mut" for="mgm">Total time for the whole test (minutes)</label><input type="number" id="mgm" min="1">`}
+  <label class="row" style="gap:10px;align-items:flex-start;flex-wrap:nowrap;margin-top:12px;cursor:pointer"><input type="checkbox" id="mgx" style="width:22px;height:22px;flex:none"><span>Delete the old drafts after merging<br><span class="mut">Only drafts that no student has done are deleted. Published ${w}s and student results always stay.</span></span></label></div>
+  <div class="row"><button id="mgb" onclick="mergeSave()">Merge</button><button class="sec" onclick="home()">Cancel</button></div>`);
+  mergeDraw();
+}
+const mgSel=()=>mg.ids.map(id=>tests.find(x=>x.id===id)).filter(Boolean);
+function mergeTog(id,on){mg.ids=mg.ids.filter(x=>x!==id);if(on)mg.ids.push(id);mergeDraw()}
+function mergeDraw(){
+  const S=mgSel(),g=i=>document.getElementById(i),q=S.reduce((n,t)=>n+t.questions.length,0);
+  document.querySelectorAll('.mgr').forEach(e=>{const k=mg.ids.indexOf(e.querySelector('input').dataset.id),n=e.querySelector('.mgn');n.textContent=k+1;n.style.visibility=k<0?'hidden':'visible'});
+  g('mgs').textContent=S.length?S.length+' selected · '+q+' question'+(q===1?'':'s'):'Nothing selected yet';
+  // name and time follow the ticks until the teacher types their own
+  const nm=S.map(t=>nameDate(t).nm).join(' + ');if(g('mgt').value===mg.auto)g('mgt').value=nm;mg.auto=nm;
+  if(g('mgm')){const m=S.length?String(S.reduce((n,t)=>n+durMin(t),0)):'';if(g('mgm').value===(mg.mins||''))g('mgm').value=m;mg.mins=m}
+  g('mgb').disabled=S.length<2;
+}
+async function mergeSave(){
+  if(mg.busy)return;
+  const g=i=>document.getElementById(i),S=mgSel(),t=mg.t,w=t.dpp?'DPP':'test',nm=g('mgt').value.trim(),m=g('mgm')?Math.round(+g('mgm').value):0,day=g('mgd')&&g('mgd').value;
+  if(S.length<2)return alert('Please tick at least 2 '+w+'s.');
+  if(!nm)return alert('Please enter a '+(t.dpp?'topic':'name')+'.');
+  if(!t.dpp&&!(m>=1))return alert('Please enter the time in minutes.');
+  const qs=[].concat(...S.map(x=>x.questions));
+  if(new Blob([JSON.stringify(qs)]).size>900000)return alert('Together these '+w+'s are too large to save as one because of their pictures. Please select fewer. Nothing was changed.');
+  mg.busy=true;g('mgb').disabled=true;
+  try{
+    let old=[];
+    if(g('mgx').checked){
+      const c=S.filter(x=>adState(x)==='dr'&&!(x.assigned||[]).length&&!(x.indiv||[]).length),r=await Promise.all(c.map(x=>db.collection('results').where('testId','==',x.id).get()));
+      old=c.filter((x,i)=>!r[i].docs.length);
+      const keep=S.filter(x=>!old.includes(x)),names=a=>a.map(x=>'• '+tName(x)).join('\n');
+      if(!confirm((old.length?'These old drafts will be deleted after merging:\n'+names(old):'None of the old '+w+'s can be deleted.')+(keep.length?'\n\nThese stay, because they are published, scheduled, assigned or already done by students:\n'+names(keep):'')+'\n\nContinue?')){mg.busy=false;g('mgb').disabled=false;return}
+    }
+    const now=Date.now(),b=db.batch(),col=db.collection('tests'),d={title:nm,section:t.section||'',subject:isSub(t.section)?subOf(t):'',mins:m,autoSub:!t.dpp&&S.every(x=>x.autoSub),published:false,deadline:0,created:now,questions:qs};
+    if(t.dpp){d.dpp=true;d.concept=nm;d.dday=day?new Date(day+'T00:00').getTime():0}
+    b.set(col.doc('t'+now.toString(36)),d);old.forEach(x=>b.delete(col.doc(x.id)));   // saved together: a draft is never deleted unless the merged one is saved
+    await b.commit();
+    home();window.scrollTo(0,0);toast('Merged: '+qs.length+' questions, saved as draft');
+  }catch(e){mg.busy=false;if(g('mgb'))g('mgb').disabled=false;alert('Could not merge: '+(e.message||e)+'. Nothing was changed.')}
 }
 // "4 published · 1 draft" for a list of tests or DPPs
 const adCount=(L,sep=' · ')=>[['pb','published'],['sc','scheduled'],['dr','draft']].map(([k,l])=>[L.filter(t=>adState(t)===k).length,l]).filter(a=>a[0]).map(a=>a.join(' ')).join(sep);
@@ -1113,8 +1201,8 @@ function home(){normMine();wmOn=false;liveStop();
   if(isTeacher&&stab==='der'&&isVidSec(sec)){nt.sub='der';return notesAdminIn();}
   if(dppOn()&&!dppMode&&!indOn)return h(o+stuMenu()+lob());
   o+=indOn&&!isTeacher?`<button class="sec" style="margin-bottom:8px" onclick="indOn=false;home()">← Back</button><h2 style="margin:6px 0 4px">👤 Individual Class</h2><p class="mut" style="margin:0 0 8px">Tests and DPPs your teacher set for you privately.</p>`:(dppOn()?'<button class="sec" style="margin-bottom:8px" onclick="dppMode=null;indOn=false;home()">← Back</button>':'')+subTabs();
-  const dppBtns=`<button class="gold" style="width:100%;padding:13px" onclick="builder(true)">+ Create new DPP</button><button class="gold" style="width:100%;padding:13px;margin-top:8px" onclick="dppReport()">📋 DPP report</button>`;
-  if(isTeacher&&isVidSec(sec))o+=stab==='dpp'?dppBtns:`<button class="gold" style="width:100%;padding:13px" onclick="builder()">+ Create new test</button>`;
+  const dppBtns=`<button class="gold" style="width:100%;padding:13px" onclick="builder(true)">+ Create new DPP</button><button class="gold" style="width:100%;padding:13px;margin-top:8px" onclick="dppReport()">📋 DPP report</button>`+mgBtn(true);
+  if(isTeacher&&isVidSec(sec))o+=stab==='dpp'?dppBtns:`<button class="gold" style="width:100%;padding:13px" onclick="builder()">+ Create new test</button>`+mgBtn(false);
   else if(isTeacher&&isSub(sec))o+=dppBtns;
   else if(isTeacher)o+=`<button class="gold" style="width:100%;padding:13px" onclick="builder()">+ Create new test</button>`+(/XI|XII/.test(sec||'')?`<button class="gold" style="width:100%;padding:13px;margin-top:8px" onclick="builder(true)">+ Create new DPP</button>`:'');
   if(!ts.length)o+=indOn&&!isTeacher?'<div class="card mut">No individual tests yet.</div>':`<div class="card mut">No ${dppPage||isSub(sec)?'DPPs':'tests'} in ${isSub(sec)?esc(subj)+' ':'this section '}yet.</div>`;
@@ -2225,7 +2313,7 @@ async function delTest(id){
 }
 
 let cur=null,att={},pend=null;
-const nr=x=>{const t=tests.find(z=>z.id===x.testId);if(!t||!x.answers||!t.questions)return x;const n=t.questions.length,ng=hasNeg(t)&&!t.dpp;let c=0,w=0;t.questions.forEach((q,i)=>{const a=x.answers[i];if(a>=0){if(a===q.answer)c++;else w++}});return ng?{...x,score:4*c-w,total:4*n,mk:1}:{...x,score:c,total:n}};
+const nr=x=>{const t=tests.find(z=>z.id===x.testId);if(!t||!x.answers||!t.questions)return x;const n=t.questions.length,ng=hasNeg(t)&&!t.dpp;let c=0,w=0;t.questions.forEach((q,i)=>{const a=x.answers[i];if(a>=0){if(a===q.answer)c++;else w++}});return ng?{...x,score:4*c-w,total:4*n,mk:1}:{...x,score:c,total:n,mk:0}};
 const normMine=()=>{Object.keys(mineAll).forEach(k=>{mineAll[k]=mineAll[k].map(nr);mine[k]=mineAll[k][mineAll[k].length-1]})};
 const canRetake=id=>!!mineAll[id]&&(allowed[id]||1)>genOf(mineAll[id][0]);
 // one result per test: the newest one is kept; gen = which attempt generation it belongs to
@@ -2237,16 +2325,18 @@ const brk=(t,rec)=>{if(!rec.mk)return '';const an=rec.answers||[];let c=0,w=0,s=
 const clk=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),hr=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (hr?hr+':'+String(m).padStart(2,'0'):m)+':'+String(r).padStart(2,'0')};
 const dppOn=()=>!isTeacher&&(isSub(sec)||/XI|XII/.test(sec||''));
 const dppDate=ms=>ms?new Date(ms).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'-';
+// time left in a saved attempt. A DPP is saved with no real limit, so after a shift to a test it gets the full test time
+const leftMs=(t,a)=>a.remaining>864e5?durMin(t)*60000:a.remaining;
 const durMin=t=>t.mins||Math.max(1,Math.round((t.secs||30)*t.questions.length/60));
 function start(id){
   const t=tests.find(x=>x.id===id);if(!t)return;if(locked(t))return toast('This test has not started yet');if(mine[id]&&!canRetake(id))return home();
   const a=att[id];if(over(t)&&!a&&!canRetake(id))return timeOver();
-  h(`<h1>${esc(tName(t))}</h1><div class="card"><p>${t.questions.length} questions · ${t.dpp?'<b>No time limit</b>':'<b>'+durMin(t)+' minutes</b> in total'}.</p><ul style="padding-left:18px;line-height:1.7">${hasNeg(t)&&!t.dpp?'<li><b>Marking: +4 for each correct answer, −1 for each wrong answer, 0 for unattempted questions.</b> Total marks: '+4*t.questions.length+'.</li>':''}<li>You can skip a question and come back to it later.</li><li>Correct answers are shown only after you submit.</li><li>If the app closes or the phone switches off, your timer stops and continues from the same point when you open the test again.</li></ul>${a&&!t.dpp?`<p><b>You have ${clk(a.remaining)} left.</b></p>`:''}<button onclick="begin('${id}')">${a?'Resume test':'Begin'}</button> <button class="sec" onclick="home()">Back</button></div>`);
+  h(`<h1>${esc(tName(t))}</h1><div class="card"><p>${t.questions.length} questions · ${t.dpp?'<b>No time limit</b>':'<b>'+durMin(t)+' minutes</b> in total'}.</p><ul style="padding-left:18px;line-height:1.7">${hasNeg(t)&&!t.dpp?'<li><b>Marking: +4 for each correct answer, −1 for each wrong answer, 0 for unattempted questions.</b> Total marks: '+4*t.questions.length+'.</li>':''}<li>You can skip a question and come back to it later.</li><li>Correct answers are shown only after you submit.</li><li>If the app closes or the phone switches off, your timer stops and continues from the same point when you open the test again.</li></ul>${a&&!t.dpp?`<p><b>You have ${clk(leftMs(t,a))} left.</b></p>`:''}<button onclick="begin('${id}')">${a?'Resume test':'Begin'}</button> <button class="sec" onclick="home()">Back</button></div>`);
 }
 function begin(id){
   const t=tests.find(x=>x.id===id);if(!t)return;if(locked(t))return home();
   const a=att[id],n=t.questions.length;if(a&&a.left>0&&t.autoSub&&!t.dpp){autoLeft();return}if(mine[id]&&!canRetake(id))return home();if(over(t)&&!a&&!canRetake(id))return timeOver();
-  cur={t,screen:'q',i:a?Math.min(a.idx||0,n-1):0,ans:a&&a.answers&&a.answers.length===n?a.answers.slice():new Array(n).fill(-1),times:a&&a.times&&a.times.length===n?a.times.slice():new Array(n).fill(0),rem:t.dpp?1e9:a?a.remaining:durMin(t)*60000,last:Date.now(),saved:0,startedAt:(a&&a.startedAt)||Date.now()};
+  cur={t,screen:'q',i:a?Math.min(a.idx||0,n-1):0,ans:a&&a.answers&&a.answers.length===n?a.answers.slice():new Array(n).fill(-1),times:a&&a.times&&a.times.length===n?a.times.slice():new Array(n).fill(0),rem:t.dpp?1e9:a?leftMs(t,a):durMin(t)*60000,last:Date.now(),saved:0,startedAt:(a&&a.startedAt)||Date.now()};
   document.addEventListener('visibilitychange',onVis);window.addEventListener('pagehide',onHide);
   drawTest();clearInterval(timer);timer=setInterval(tick,1000);saveAttempt();
 }
@@ -2611,7 +2701,7 @@ function renderLive(){
   if(!act.length){el.innerHTML='';return}
   el.innerHTML=`<div class="card" style="border:2px solid #22c55e"><b>🟢 Attempting now (${act.length})</b>`+act.map(x=>{
     const a=liveMap[x.uid],total=a.total||t.questions.length,ans=a.answered!=null?a.answered:'–';
-    const left=(!t.dpp&&a.remaining!=null)?Math.max(0,a.remaining-(now-(a.updated||now))):null;
+    const left=(!t.dpp&&a.remaining!=null)?Math.max(0,leftMs(t,a)-(now-(a.updated||now))):null;
     const st=a.left>0?'<span style="color:var(--bad)">⏸ Paused (left the app)</span>':'<span style="color:#15803d">● Active</span>';
     return `<div class="row sp" style="margin-top:8px;align-items:flex-start"><div><b>${esc(x.name)}</b> ${st}<div class="mut">Started ${liveTime(a.startedAt)} · ${ans}/${total} answered${t.dpp?' · no time limit':(left!=null?' · '+clk(left)+' left':'')}</div></div></div>`;
   }).join('')+'</div>';
